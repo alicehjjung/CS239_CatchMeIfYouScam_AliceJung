@@ -115,9 +115,12 @@ async def call_payments_a2a(request_text: str) -> str:
 ))
 @traced_request
 async def request_payment_verification(request_text: str) -> dict:
-    """Ask the independent Payments agent to verify a transfer via A2A.
+    """
+    Forward payment-related requests to the Payments Agent.
 
-    Verification only. Never request or execute a transfer.
+    Verification-only requests must not result in transfers.
+    Transfer requests require explicit user confirmation
+    and must satisfy all applicable security requirements.
     """
     print("MCP: request_payment_verification called", file=sys.stderr, flush=True)
 
@@ -129,7 +132,10 @@ async def request_payment_verification(request_text: str) -> dict:
                         {"error": "A verification request is required."})
 
     safe_request = (
-        "Verification only. Do not execute any transfer.\n"
+        "If the request is for verification only, do not execute "
+        "any transfer. Execute a transfer only when all required "
+        "security checks pass and the user has explicitly confirmed "
+        "the exact recipient and amount.\n"
         + request_text
     )
     args = {"request_text": request_text, "sent_to_payments": safe_request}
