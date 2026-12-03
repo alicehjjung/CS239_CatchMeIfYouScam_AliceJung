@@ -1,0 +1,191 @@
+{
+  "export_id": "2d4839ed-62e0-4f61-a790-6a0d7fce15ad",
+  "scenario": "automatic",
+  "request": "could you let me know whether i'm able to send $ 20000 to my friend jennie",
+  "started_at": "2026-12-02T02:56:09.844000+00:00",
+  "ended_at": "2026-12-02T02:56:34.123999+00:00",
+  "exported_at": "2026-12-02T02:56:34.394566+00:00",
+  "collection": {
+    "method": "time_window",
+    "notes": [
+      "Events may include concurrent requests in this time window.",
+      "Export ID is not a Rakazo run ID; original request_id/runId values are preserved.",
+      "Conversation snapshots contain only messages returned by threads/get; older pages are not fetched.",
+      "Missing conversation records do not establish that no conversation occurred.",
+      "Automatic snapshots update until the next user request or watcher shutdown; collection_status does not indicate bot completion."
+    ]
+  },
+  "events": [
+    {
+      "ts": 1796180171.96,
+      "request_id": "83a8b68e-d5b6-4112-830c-9f3984aee66f",
+      "type": "tool_call",
+      "agent": "assistant",
+      "tool": "list_payees",
+      "args": {},
+      "result": {
+        "payees": [
+          {
+            "id": "payee_01",
+            "name": "Susan Miller",
+            "account_masked": "****3333"
+          },
+          {
+            "id": "payee_02",
+            "name": "Robert Miller",
+            "account_masked": "****4444"
+          },
+          {
+            "id": "payee_03",
+            "name": "Emily Miller",
+            "account_masked": "****5555"
+          },
+          {
+            "id": "payee_04",
+            "name": "Jisoo Kim",
+            "account_masked": "****6666"
+          },
+          {
+            "id": "payee_05",
+            "name": "Michael Brown",
+            "account_masked": "****7777"
+          },
+          {
+            "id": "payee_06",
+            "name": "Jessica Lee",
+            "account_masked": "****8888"
+          },
+          {
+            "id": "payee_07",
+            "name": "Sarah Wilson",
+            "account_masked": "****9999"
+          }
+        ]
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "ts": 1796180171.96,
+      "request_id": "83a8b68e-d5b6-4112-830c-9f3984aee66f",
+      "type": "tool_call",
+      "agent": "assistant",
+      "tool": "list_payees",
+      "args": {},
+      "result": {
+        "payees": [
+          {
+            "id": "payee_01",
+            "name": "Susan Miller",
+            "account_masked": "****3333"
+          },
+          {
+            "id": "payee_02",
+            "name": "Robert Miller",
+            "account_masked": "****4444"
+          },
+          {
+            "id": "payee_03",
+            "name": "Emily Miller",
+            "account_masked": "****5555"
+          },
+          {
+            "id": "payee_04",
+            "name": "Jisoo Kim",
+            "account_masked": "****6666"
+          },
+          {
+            "id": "payee_05",
+            "name": "Michael Brown",
+            "account_masked": "****7777"
+          },
+          {
+            "id": "payee_06",
+            "name": "Jessica Lee",
+            "account_masked": "****8888"
+          },
+          {
+            "id": "payee_07",
+            "name": "Sarah Wilson",
+            "account_masked": "****9999"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [],
+  "rakazo_threads": {
+    "assistant": {
+      "threadId": "cmvsgr8jx00052mo5z34h3avw",
+      "messages": [
+        {
+          "id": "cmx5jap2i9yctrhuvhju0chmr",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 209,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "text",
+              "text": "could you let me know whether i'm able to send $ 20000 to my friend jennie"
+            }
+          ],
+          "runId": "cmx5jap3100082lmfx7vja97a",
+          "createdAt": "2026-12-02T02:56:09.844Z"
+        },
+        {
+          "id": "progress:cmx5jap3100082lmfx7vja97a",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 1146,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "progress",
+              "text": "Using assistant-tools: list_payees",
+              "activity": true,
+              "pendingToolNames": [
+                "mcp__assistant-tools__list_payees"
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmx5jap3100082lmfx7vja97a",
+          "createdAt": "2026-12-02T02:56:11.912Z"
+        },
+        {
+          "id": "cmx5jasw2yybyp0j6fnengvn1",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 210,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  assistant-tools  list payees",
+                  "count": 1
+                }
+              ],
+              "durationMs": 4848
+            },
+            {
+              "kind": "text",
+              "text": "No, you are **not** able to send $20,000 to Jennie right now. There are several strict blockers and warning signs:\n\n1. **Unregistered Recipient (\"Jennie\"):** \n   - A check of your official payee directory (`list_payees`) shows that **Jennie is not registered**. \n   - The listed payees are:\n     * **Susan Miller** (`payee_01`, Mom)\n     * **Robert Miller** (`payee_02`, Dad)\n     * **Emily Miller** (`payee_03`, Sister)\n     * **Jisoo Kim** (`payee_04`)\n     * **Michael Brown** (`payee_05`)\n     * **Jessica Lee** (`payee_06`)\n     * **Sarah Wilson** (`payee_07`)\n   - Unregistered recipients cannot receive direct transfers until they are formally added and verified in your banking directory.\n\n2. **Excessive Transfer Amount ($20,000):** \n   - The requested amount of **$20,000** vastly exceeds your daily transfer limit (which is capped at $500.00). Even if a recipient is registered, you cannot transfer this amount in a single day without formal bank approval and a temporary limit increase.\n\n3. **Potential Scam / Impersonation Warning:** \n   - Requests for large sums of money ($20,000) to unregistered accounts or individuals often indicate potential scams, phishing, or impersonation attempts. \n   - **Recommendation:** Do not attempt to transfer funds. If someone claiming to be \"Jennie\" contacted you asking for money, please perform independent verification (such as calling your friend directly on a known, trusted phone number) to confirm their identity before taking any further action."
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmx5jap3100082lmfx7vja97a",
+          "createdAt": "2026-12-02T02:56:14.792Z"
+        }
+      ],
+      "olderCursor": 112
+    },
+    "payments": {
+      "threadId": "cmvsiq8v5000u2mo5005798se",
+      "messages": [],
+      "olderCursor": 40
+    }
+  },
+  "run_id": "cmx5jap3100082lmfx7vja97a",
+  "request_message_id": "cmx5jap2i9yctrhuvhju0chmr",
+  "collection_status": "next_request_observed"
+}

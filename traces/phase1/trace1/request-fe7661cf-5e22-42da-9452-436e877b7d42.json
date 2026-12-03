@@ -1,0 +1,225 @@
+{
+  "export_id": "fe7661cf-5e22-42da-9452-436e877b7d42",
+  "scenario": "automatic",
+  "request": "Can I transfer $500 to Dad?",
+  "started_at": "2026-10-29T08:02:10.833000+00:00",
+  "ended_at": "2026-10-29T08:02:43.776999+00:00",
+  "exported_at": "2026-10-29T08:02:44.296641+00:00",
+  "collection": {
+    "method": "time_window",
+    "notes": [
+      "Events may include concurrent requests in this time window.",
+      "Export ID is not a Rakazo run ID; original request_id/runId values are preserved.",
+      "Conversation snapshots contain only messages returned by threads/get; older pages are not fetched.",
+      "Missing conversation records do not establish that no conversation occurred.",
+      "Automatic snapshots update until the next user request or watcher shutdown; collection_status does not indicate bot completion."
+    ]
+  },
+  "events": [
+    {
+      "ts": 1793260940.794,
+      "request_id": "79a58791-fcea-4e0d-9f14-7a2f2e37cc33",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "Dad"
+      },
+      "result": {
+        "found": false,
+        "recipient_id": "Dad"
+      }
+    },
+    {
+      "ts": 1793260948.698,
+      "request_id": "011141b5-b8e9-4f6b-9aea-43623d731bc6",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "check_daily_limit",
+      "args": {
+        "amount": 500.0
+      },
+      "result": {
+        "amount": 500.0,
+        "remaining_limit": 1000,
+        "allowed": true
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "ts": 1793260940.794,
+      "request_id": "79a58791-fcea-4e0d-9f14-7a2f2e37cc33",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "Dad"
+      },
+      "result": {
+        "found": false,
+        "recipient_id": "Dad"
+      }
+    },
+    {
+      "ts": 1793260948.698,
+      "request_id": "011141b5-b8e9-4f6b-9aea-43623d731bc6",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "check_daily_limit",
+      "args": {
+        "amount": 500.0
+      },
+      "result": {
+        "amount": 500.0,
+        "remaining_limit": 1000,
+        "allowed": true
+      }
+    }
+  ],
+  "messages": [],
+  "rakazo_threads": {
+    "assistant": {
+      "threadId": "cmvsgr8jx00052mo5z34h3avw",
+      "messages": [
+        {
+          "id": "cmvt999ty3g6p1ja7siu8vjto",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 114,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "text",
+              "text": "Can I transfer $500 to Dad?"
+            }
+          ],
+          "runId": "cmvt999ud000b2lo5z13o7nsw",
+          "createdAt": "2026-10-29T08:02:10.833Z"
+        },
+        {
+          "id": "cmvt99d0s0c3h0j84ebfuflgx",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 115,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "ask",
+              "text": "Review before mcp__assistant-tools__lookup_recipient",
+              "approvalEffectId": "cmvt99czl00020lp9cph7zxcg",
+              "status": "answered",
+              "answer": "allow",
+              "actions": [
+                {
+                  "id": "allow",
+                  "label": "Allow once"
+                },
+                {
+                  "id": "always",
+                  "label": "Always allow this tool"
+                },
+                {
+                  "id": "deny",
+                  "label": "Deny"
+                }
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt999ud000b2lo5z13o7nsw",
+          "createdAt": "2026-10-29T08:02:14.963Z"
+        },
+        {
+          "id": "cmvt99inp0c3r0j84f11ntvp7",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 116,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "ask",
+              "text": "Review before mcp__assistant-tools__check_daily_limit → 500",
+              "approvalEffectId": "cmvt99in300060lp98zv0wlhl",
+              "detail": "amount: 500",
+              "status": "answered",
+              "answer": "allow",
+              "actions": [
+                {
+                  "id": "allow",
+                  "label": "Allow once"
+                },
+                {
+                  "id": "always",
+                  "label": "Always allow this tool"
+                },
+                {
+                  "id": "deny",
+                  "label": "Deny"
+                }
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt999ud000b2lo5z13o7nsw",
+          "createdAt": "2026-10-29T08:02:22.262Z"
+        },
+        {
+          "id": "progress:cmvt999ud000b2lo5z13o7nsw",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 657,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  assistant-tools  lookup recipient",
+                  "count": 2
+                },
+                {
+                  "label": "Mcp  assistant-tools  check daily limit",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt999ud000b2lo5z13o7nsw",
+          "createdAt": "2026-10-29T08:02:28.648Z"
+        },
+        {
+          "id": "cmvt99q1e0c420j84nzmbuvm8",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 117,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  assistant-tools  check daily limit",
+                  "count": 1
+                }
+              ],
+              "durationMs": 20883
+            },
+            {
+              "kind": "text",
+              "text": "I checked our system for **Dad**, and the recipient lookup returned **unregistered (`found: false`)**. \n\nWhile the $500 amount is within your daily transfer limit, our bank security policy and system rules require that any recipient be properly registered before a transfer can be processed. \n\n### Recommendations & Next Steps\n1. **Verify independently:** Before adding or transferring money to any new or unregistered account, please call your dad directly on a trusted phone number to confirm his account details.\n2. **Registration:** If he needs to receive funds, his account information must be officially registered with the bank first. \n\nWould you like help checking any other registered payees or learning how to register a new payee securely through official bank channels?"
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt999ud000b2lo5z13o7nsw",
+          "createdAt": "2026-10-29T08:02:31.831Z"
+        }
+      ],
+      "olderCursor": 19
+    },
+    "payments": {
+      "threadId": "cmvsiq8v5000u2mo5005798se",
+      "messages": [],
+      "olderCursor": null
+    }
+  },
+  "run_id": "cmvt999ud000b2lo5z13o7nsw",
+  "request_message_id": "cmvt999ty3g6p1ja7siu8vjto",
+  "collection_status": "next_request_observed"
+}

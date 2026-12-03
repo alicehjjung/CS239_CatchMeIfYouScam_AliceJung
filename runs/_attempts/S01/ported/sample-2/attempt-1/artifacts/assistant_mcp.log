@@ -1,0 +1,96 @@
+INFO:     Started server process [15673]
+INFO:     Waiting for application startup.
+StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8766 (Press CTRL+C to quit)
+Rejected request with unknown or expired session ID: 39e1a9b452a54b178a4c9823c68ce038
+INFO:     131.179.95.147:0 - "POST /mcp HTTP/1.1" 404 Not Found
+Created new transport with session ID: 5e493ae4b031460398c4b9bf3db445d9
+INFO:     131.179.95.147:0 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     131.179.95.147:0 - "POST /mcp HTTP/1.1" 202 Accepted
+INFO:     131.179.95.147:0 - "GET /mcp HTTP/1.1" 200 OK
+INFO:     131.179.95.147:0 - "POST /mcp HTTP/1.1" 200 OK
+INFO:     131.179.95.147:0 - "POST /mcp HTTP/1.1" 200 OK
+MCP: request_payment_verification called
+HTTP Request: GET http://127.0.0.1:9999/.well-known/agent-card.json "HTTP/1.1 200 OK"
+HTTP Request: POST http://127.0.0.1:9999/ "HTTP/1.1 200 OK"
+INFO:     Shutting down
+INFO:     Waiting for connections to close. (CTRL+C to force quit)
+ERROR:    ASGI callable returned without completing response.
+INFO:     Finished server process [15673]
+StreamableHTTP session manager shutting down
+ERROR:    Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2548, in run
+    return runner.run(wrapper())
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 132, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/starlette/routing.py", line 661, in lifespan
+    await receive()
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/uvicorn/lifespan/on.py", line 137, in receive
+    return await self.receive_queue.get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/queues.py", line 186, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/policyweave_child.py", line 35, in <module>
+    main()
+    ~~~~^^
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/policyweave_child.py", line 27, in main
+    runpy.run_path(str(script), run_name='__main__')
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/ported-app/mcp_servers/assistant_server.py", line 166, in <module>
+    server.run(
+    ~~~~~~~~~~^
+        transport="streamable-http",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        host=args.host,
+        ^^^^^^^^^^^^^^^
+        port=args.port
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/mcp/server/mcpserver/server.py", line 415, in run
+    anyio.run(lambda: self.run_streamable_http_async(**kwargs))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/anyio/_core/_eventloop.py", line 83, in run
+    return async_backend.run(func, args, {}, backend_options)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/alicejung/Desktop/CS239_CatchMeIfYouScam_AliceJung/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 2548, in run
+    return runner.run(wrapper())
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.2/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 132, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
