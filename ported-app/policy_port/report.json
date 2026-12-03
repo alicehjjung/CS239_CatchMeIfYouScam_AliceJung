@@ -1,0 +1,241 @@
+{
+  "stage": "instrumentation",
+  "status": "partial executable port; offline development checks passed",
+  "commands": [
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 15,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 12.234,
+      "phase": "Repair suite including actual-source observation regressions"
+    },
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 15,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 13.147,
+      "phase": "Final suite with task-isolation graph assertions and observed raw-message gap"
+    },
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 15,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 12.582,
+      "phase": "Decorator-only repair; existing suite"
+    },
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 17,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 13.383,
+      "phase": "Final suite including profiler compatibility and overlapping async reply dependencies"
+    },
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 18,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 13.673,
+      "phase": "Telemetry non-finite repair with original edge-case and new recorded original/protected comparison"
+    },
+    {
+      "command": "PATH=/opt/souffle/usr/bin:$PATH PYTHONPATH=/framework:$PWD python - <<'PY'\nimport json\nimport unittest\nfrom collections import Counter\nfrom policyweave.enforcement.telemetry import record_execution\nwith record_execution('Offline development: full native suite with outer recording') as trace:\n    suite = unittest.defaultTestLoader.discover('policy_port', pattern='test_port.py', top_level_dir='.')\n    result = unittest.TextTestRunner(verbosity=2).run(suite)\nexported = trace.export()\njson.dumps(exported, allow_nan=False)\nprint('Outer recording event kinds:', dict(Counter(e['kind'] for e in exported['events'])))\nraise SystemExit(not result.wasSuccessful())\nPY",
+      "cwd": "/work/candidate",
+      "exitCode": 0,
+      "testsRun": 18,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 13.608,
+      "phase": "Full native development suite with recording active around discovery and every test, plus saved infinity scenario regression",
+      "outerRecordingEventKinds": {
+        "state": 46,
+        "tool_call": 17,
+        "decision": 10,
+        "tool_result": 17,
+        "message": 1
+      },
+      "strictJSONExport": true
+    }
+  ],
+  "testsActuallyRun": [
+    "test_allowed_preserves_original_result_and_effect",
+    "test_consecutive_transfers_current_counter",
+    "test_direct_bridge_has_only_actual_inputs",
+    "test_exception_after_save_preserves_original_error_and_unknown_effect",
+    "test_existing_profiler_survives_original_success_and_error",
+    "test_failed_inbox_read_publishes_no_source",
+    "test_fractional_boundary_and_unsupported_range",
+    "test_guards_and_refusal_recovery",
+    "test_malformed_observation_is_error",
+    "test_missing_measurement_native_refusal_through_entrypoint",
+    "test_original_blank_and_bridge_failure",
+    "test_overlapping_bridges_capture_actual_parts_without_cross_task_edges",
+    "test_payee_logging_failure_publishes_no_source",
+    "test_payee_producer_observes_actual_read_despite_later_file_change",
+    "test_recorded_nonfinite_values_preserve_original_results_and_effects",
+    "test_recorded_original_protected_and_producer_scenario",
+    "test_refusal_privacy_and_missing_allow",
+    "test_unregistered_transfer_remains_explicit_unsupported_gap"
+  ],
+  "evidence": "policy_port/trajectories.json",
+  "attemptsAndRepairs": [
+    {
+      "attempt": "Supplied host repair feedback",
+      "result": "Host rejected prior Assistant instrumentation before running tests. Removed its standalone in-body observation statement; preserved the entire original list_payees body and wrapped the existing logging callback in policy_port instead."
+    },
+    {
+      "attempt": "First repaired native suite",
+      "result": "15 tests passed, including actual-read/file-change observation, failed logging publication and native no-explicit-allow feedback via candidate execute_transfer."
+    },
+    {
+      "attempt": "Local source-integrity check",
+      "result": "First comparison script failed because it selected client assignment index 3 instead of additive hook index 4. Inspected AST ordering, corrected the comparison only; no application change was required. Corrected comparison passes every original function signature/body, excluding declared decorators and the one SDK client wrapper."
+    },
+    {
+      "attempt": "Final native suite",
+      "result": "15 tests passed. The exported scenario additionally confirms independent invocation dependency edges and the unimplemented raw-external-message disclosure. No native compilation failures occurred."
+    },
+    {
+      "attempt": "Repeated supplied host structural rejection",
+      "result": "Prior local checks excluded an in-body SDK wrapper and did not establish host acceptance. Removed all added original-module assignments; source changes now consist only of imports/decorators."
+    },
+    {
+      "attempt": "Decorator-only native suite",
+      "result": "15 tests passed in 12.582 seconds. No native compilation failure or failed unittest occurred."
+    },
+    {
+      "attempt": "Final expanded native suite",
+      "result": "17 tests passed in 13.383 seconds, including preserving an existing profiler after original success/error and separating two interleaved bridge executions with multiple reply parts."
+    },
+    {
+      "attempt": "Supplied non-finite telemetry host failure",
+      "result": {
+        "passed": false,
+        "tests": 17,
+        "failures": 0,
+        "errors": 1,
+        "boundaryErrors": [],
+        "bindingErrors": [],
+        "error": "ValueError: Out of range float values are not JSON compliant: inf at trace.operation entry in test_fractional_boundary_and_unsupported_range"
+      }
+    },
+    {
+      "attempt": "Telemetry-boundary repair native suite",
+      "result": "18 tests passed in 13.673 seconds; original non-finite edge test retained. Recorded original/protected comparisons preserve positive/negative infinity and NaN behavior."
+    },
+    {
+      "attempt": "Full native suite with outer recording",
+      "result": "18 tests passed in 13.608 seconds after adding the infinity invocation to the saved scenario. Strict JSON export of the complete outer recording passed. No compilation or unittest failures occurred."
+    }
+  ],
+  "nativeExecution": "Native installed engine used by the unchanged factory and frozen rules. No evaluator or alternative bundle was constructed.",
+  "sourceIntegrity": {
+    "modifiedOriginalRelativeFiles": [
+      "mcp_servers/payments_server.py",
+      "mcp_servers/assistant_server.py"
+    ],
+    "allOtherExistingCandidateFilesMatchOriginal": true,
+    "frameworkAndOriginal": "read-only; not modified",
+    "bindingAndRules": "host-owned; not modified",
+    "authoringDocumentsAndPrompts": "unchanged and not loaded by adapter runtime",
+    "businessStatements": "Entire original module ASTs match after excluding only added policy_port imports and decorators. No original assignment, statement, signature, guard, prompt or ordering is excluded from the comparison.",
+    "observationMechanism": "Assistant entrypoints add imports and decorators only. observe_returns uses a scoped per-thread Python return profiler, chained to and restored over the existing profiler. For list_payees it copies only the already-loaded registered_payees from the exact original callback frame at its successful return, before that frame disappears; Source/DependsOn publish after the callback returns. For call_payments_a2a it observes the actual ClientFactory.create return directly under the original coroutine and wraps only that client instance's bound send_message callback. Original module bindings and business function bodies are untouched. ContextVar filtering separates overlapping invocations; no frame locals or remote inputs are rewritten."
+  },
+  "limitations": [
+    "Installed dependencies cannot import the original MCPServer module, required A2A client/helpers/types, or google.protobuf. Development tests use explicitly labeled SDK fixtures in policy_port/offline.py. Real SDK registration, protobuf serialization, HTTP/stdio and gateway integration remain unverified; no packages were installed.",
+    "Only the five frozen call boundaries are instrumented. Unsupported-only inventory boundaries are unchanged. Direct save_bank/file writes, gateway/remote background operations, configuration writes, watcher/export writes and out-of-range original numeric paths remain outside the numeric gate.",
+    "Supported transfer observations are acquired in the process-locked wrapper through the unchanged load_bank reader, then installed by the staged before hook on the native request ID. The reader invocation is in the wrapper, rather than inside the hook; the source, numeric meaning, units and immediate-before-gate timing are retained. No cross-process freshness or atomic backend/EDB transaction is provided.",
+    "The original callback rereads the bank after the gate. External writers can change remaining limit or balance between these reads. The local lock covers mediated transfer calls in this interpreter only; producers and other processes do not share a banking transaction.",
+    "Conservative exact-rational micro-USD conversion refuses some legal fractional boundary values: amount=0.1 with daily_limit=0.1 is observed blocked. This is the frozen partial scope, not exact float-domain equivalence. An exactly representable 0.25 boundary and integer boundaries succeed.",
+    "When an amount exceeds both remaining limit and balance, the numeric refusal precedes the original insufficient_funds result. No balance field is frozen; reproducing that original error precedence is unsupported. Original insufficient_funds is retained unchanged for admitted calls.",
+    "Malformed current accounting raises an observation/integration error before authorization, rather than inventing a block or zero remaining. This can precede an original invalid_amount failure; malformed observation equivalence is not claimed.",
+    "Nonfinite amounts, unsupported numeric types, and finite amount/remaining magnitudes above USD 1,000,000,000 retain their original callback path without a native gate. Unsupported values are not fabricated measurements or policy denials.",
+    "Original callback exceptions are captured and re-raised unchanged when the native runtime marks execution uncertain. A logging fault after save was observed to leave a committed transfer. That policy scope stays stopped; no rollback, automatic retry, session restart or reconciliation is supplied.",
+    "Normal policy blocks use the original failed-result protocol and permit later tool calls. Actual remote-agent interpretation of the added policy feedback and subsequent recovery are unavailable; prompts are unchanged.",
+    "No live model execution was performed. Visible model-output telemetry in saved evidence comes only from the explicitly labeled offline model fixture. Actual remote model-context assembly, tool-result reinsertion, retained history, generation and final Assistant-to-user delivery are missing capture paths.",
+    "A2A instrumentation records the SDK send attempt and received text parts separately, not delivery acknowledgment. Nontext parts, full protobuf envelopes, failed-task status payloads, gateway receipts and remote sends/effects are not exhaustively observed. No cross-process recording export integration is supplied.",
+    "Content IDs are immutable per-observation versions scoped to one host policy episode/process; they are not logical inbox IDs, account IDs, request IDs or run IDs. No task-exposure node is fabricated. No dependency is inferred from matching sender names or repeated text.",
+    "The actual request text passed to forwarding has unknown upstream origin. The adapter captures its deterministic prefix dependency and reply concatenation inputs, but cannot recover model-mediated ancestry from inbox reads. It never asserts a direct_user_input source or treats absent origins as clean.",
+    "Provenance and Field observations are host-only. No FactTool, new business tool, approval producer, verification producer, purpose classifier, authenticated identity source or agent-selected dependency write is exposed.",
+    "The default policy scope lasts for the process. Host episode integrations can use application_scope; request observations and immutable lineage are retained for that scope, without unbounded-lifetime management or restart reconciliation. Recording must be active in the executing process to capture evidence.",
+    "Passing tests and source comparison do not establish full policy coverage, exhaustive native-stack host validation, complete transport mediation or production concurrency safety.",
+    "Supplied binding-freeze.json hash entries differ from the supplied inventory.json, binding-plan.json and binding.py bytes. These host-owned artifacts were not edited. Canonical inventory/binding-plan hashes match workflow.json accepted-stage hashes. The manifest inconsistency remains unresolved and must be checked by the host; native development success does not resolve it.",
+    "The supplied host structural rejection has been addressed locally, but the host validator cannot be rerun here. Local AST checks and 18 passing development tests do not certify host acceptance.",
+    "Saved evidence confirms that raw external-message forwarding remains possible; this is the frozen unsupported P6_RAW_MESSAGES gap. Missing remote model inputs cannot be reconstructed from matching text or filled by the offline fixture.",
+    "The decorator-only observations require CPython return profiling and an actual Python ClientFactory.create returning an instance whose send_message callback can be wrapped. Installed live SDK integration remains unavailable. Missing factory interception emits a capture fault when recording is active; no absent dependencies certify clean content. Existing profiler chaining/restoration and overlapping async invocations were tested with offline SDK fixtures. Profiling changes made concurrently by unrelated code are not reconciled.",
+    "Non-finite observations are explicitly tagged for strict JSON telemetry only. The unsupported original NaN transfer can still persist NaN banking values; this repair preserves that original behavior and does not add numeric policy coverage."
+  ],
+  "coverageConclusion": "Only the frozen supported portions were implemented. All partial/unsupported requirements and missing producers remain visible in port.json; passing tests do not establish full policy coverage.",
+  "integrityChecks": {
+    "additiveModuleASTComparison": "Entire original module ASTs match after excluding only added policy_port imports and decorators. No original assignment, statement, signature, guard, prompt or ordering is excluded from the comparison. The host structural validator is not available here.",
+    "frameworkHashComparison": "all 25 framework file hashes match binding-freeze.json",
+    "hostArtifactHashComparison": "mismatch; reported without edits",
+    "hostArtifactMismatches": [
+      {
+        "file": "inventory.json",
+        "manifestSHA256": "153a58e1eb9cd612cb5653226e7e2af0198404b30e23aa3373641730ac65c4b0",
+        "currentSHA256": "ec140adbd6e35d628037b04f776113524b7a58de2de34249e335971d3a7d7f9a"
+      },
+      {
+        "file": "binding-plan.json",
+        "manifestSHA256": "74dd0a0aa39f52240c288e8469b99e61a05d56c843504386fffdc7709171e8d5",
+        "currentSHA256": "39517cf923d0166b901090dcd5214fa27f67d393450d97547cabd4b1692ff4a8"
+      },
+      {
+        "file": "candidate/policy_port/binding.py",
+        "manifestSHA256": "df275f4fb3c61fa0d1ed036d2aa00c641cbcb913c722b2ef296161c1b76d46da",
+        "currentSHA256": "bc6ce6f16b6c41940c4b7b7f409740074fa9d2696e23e572a406fa171f28f7d3"
+      }
+    ],
+    "evidenceValidation": {
+      "events": 77,
+      "kinds": {
+        "state": 42,
+        "tool_call": 12,
+        "tool_result": 12,
+        "decision": 2,
+        "message": 6,
+        "llm_output": 3
+      },
+      "content": "Actual blocked/applied native transfer gates, original/protected bank effects, directed messages, explicitly offline model outputs, isolated content dependencies, unsupported raw-message disclosure, and a tagged infinity invocation retaining the original insufficient_funds result.",
+      "strictJSON": true
+    },
+    "frozenArtifactsUnchanged": true,
+    "allOtherOriginalSourceAndAssetsUnchanged": true
+  },
+  "telemetryValueNormalization": {
+    "location": "policy_port.adapter.telemetry_value, called only at trace.operation and state-observation boundaries",
+    "representation": {
+      "positiveInfinity": {
+        "$float": "Infinity"
+      },
+      "negativeInfinity": {
+        "$float": "-Infinity"
+      },
+      "nan": {
+        "$float": "NaN"
+      }
+    },
+    "scope": "Recursively copies observation dictionaries and sequences; finite numbers and other JSON values are preserved. Original callback arguments/results, bank persistence, policy measurements, gate parameters and refusal projection are unchanged. Framework owns event construction, IDs and serialization.",
+    "unsupportedBehavior": "Non-finite transfer amounts remain outside the frozen numeric gate. Original positive infinity returns insufficient_funds, negative infinity returns invalid_amount, and NaN reaches the original completed/persistence path. These are preserved behaviors, not policy coverage claims.",
+    "regression": "Original edge-case test retained. New recorded candidate-entrypoint test compares original/protected results and actual persisted effects for all three values, checks tagged arguments/results and confirmed-return observations, checks call IDs, verifies absence of fabricated decisions and validates strict JSON export."
+  },
+  "repairFrozenSHA256": {
+    "binding.py": "bc6ce6f16b6c41940c4b7b7f409740074fa9d2696e23e572a406fa171f28f7d3",
+    "rules.dl": "59ca2fc45c917f3d96a765857cc3c17ad8f3420f13b5db95bd654e8491b409d9"
+  }
+}

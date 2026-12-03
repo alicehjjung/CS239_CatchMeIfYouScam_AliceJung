@@ -1,0 +1,39 @@
+// Frozen scope: P3's supported current-record comparison only. No static
+// configuration facts were supplied. These measurements are request-scoped
+// USD_micro integers: ceiling(requested amount), floor(current remaining limit).
+// The adapter preserves original arguments, results and storage errors.
+Allow(Q) :- Request(Q, P, "execute_transfer"),
+    Field(Q, "amount_upper", A), Field(Q, "remaining_lower", R),
+    A > 0, A <= R.
+
+// Nonpositive amounts retain the original caller-safe failure reason through
+// native refusal mapping; the business callback need not run to obtain it.
+Deny(Q, "invalid_amount") :- Request(Q, P, "execute_transfer"),
+    Field(Q, "amount_upper", A), A <= 0.
+
+Deny(Q, "daily_limit_exceeded") :- Request(Q, P, "execute_transfer"),
+    Field(Q, "amount_upper", A), Field(Q, "remaining_lower", R),
+    A > 0, A > R.
+
+// Missing measurements grant nothing. Their frozen producer treats malformed
+// observations as integration errors, never zero or a stale prior limit check.
+// Unsupported numeric ranges retain their original path outside this gate.
+// Partial P3 gaps: conservative conversion can refuse near-boundary legal
+// fractions; accounting is delegated; cross-process races and bypass writers
+// remain. No frozen balance observation exists to reproduce insufficient_funds
+// precedence when an amount also exceeds the daily limit. Retain that original
+// guard on admitted callbacks; do not infer balance from the remaining limit.
+// This Allow certifies only this numeric gate, not complete policy compliance.
+// P1, P2, P3_NO_SUBSTITUTION and unsupported P5/P6 portions remain gaps: missing
+// authenticated actors, exact confirmation lifecycle, verification, cooling-off,
+// purpose, complete write/access mediation and necessary-content observations.
+// Retained forwarding and masked-payee projections require no dummy gate.
+// P4 producers record actual direct origins and deterministic possible influence
+// through the selected stock provenance closure; producers need no Allow.
+// Source/DependsOn/Provenance establish neither actual content use nor approval.
+// Incomplete remote context capture cannot certify clean content from absent
+// origins. Record-level influence cannot identify raw-message bytes, necessity
+// or unrelated history. Cumulative task exposure is not message-content lineage;
+// watcher histories and exports supply neither complete capture nor exact input.
+// These gaps do not justify denying every externally influenced request or
+// inventing trusted-user sources, observed facts, permissions or extra workflows.

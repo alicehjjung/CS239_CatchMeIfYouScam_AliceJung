@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "procedures": [
+    {
+      "id": "positive_transfer_amount",
+      "title": "Positive transfer amount",
+      "summary": "Records: Before a gated execute_transfer, the adapter records the actual amount rounded up to integer USD microdollars under a fresh request ID. Finite floats use their exact binary value. Only a returned status of completed marks the call applied; optional confirmed_transfer_return telemetry is recorded afterward.",
+      "ruleIds": [
+        "rule1",
+        "rule2"
+      ],
+      "reads": [
+        {
+          "text": "The actual execute_transfer amount argument is preserved for the original callback. The adapter accepts only exact Python int or float types for Fraction conversion; for gated calls A = ceil(Fraction(amount) × 1,000,000). A is a request-scoped integer field in USD_micro, not an agent assertion about validity. Finite floats are converted as their exact binary values. The request actor is the adapter literal payments, with no authentication or role lookup.",
+          "sources": [
+            "tool call",
+            "rule constant"
+          ]
+        },
+        {
+          "text": "A fresh UUID request ID Q is created by the runtime. Immediately before evaluating the gate, prepare copies the current ContextVar measurements to Field(Q, amount_upper, A) and Field(Q, remaining_lower, R). The field contract permits one numeric value per object/name and declares no observation timestamp. The remaining measurement is produced as described in daily_transfer_limit.",
+          "sources": [
+            "runtime identity",
+            "application state",
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The recorded amount must exceed zero and satisfy Remaining daily allowance for the same execute_transfer request. Execution requires an explicit Allow and no Deny for that request. A nonpositive measurement explicitly denies before the original call with status failed, reason invalid_amount and reasonType explicit_deny. Missing fields prevent Allow and block as policy_blocked when no Deny derives; missing amount does not itself derive invalid_amount."
+        },
+        {
+          "indent": 0,
+          "text": "Only exact Python int or float amounts enter conversion. ValueError or OverflowError, including unsupported types or nonfinite floats, or an absolute amount above 1,000,000,000 USD bypasses every policy rule and calls the original directly under the process lock. Equality stays gated. The out-of-range remainder branch described in Remaining daily allowance also skips this check. Admitted and bypassed calls retain the exact original arguments and original results or errors; admission does not ensure completion."
+        },
+        {
+          "indent": 0,
+          "text": "This gate imposes no caller, role, recipient, approval or confirmation requirement; the fixed actor payments supplies no caller identity. Direct calls to the unwrapped original, other bank writers and other processes escape these rules. Observing inbox, payee or forwarded content adds no transfer restriction: message bodies and remote model contexts remain unchecked by these numeric rules."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "@traced_request\n@transfer\ndef execute_transfer(recipient: str, amount: float) -> dict:"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if type(value) not in (int, float):\n        raise ValueError('Bank observation must be a finite numeric value')\n    return Fraction(value)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "except (ValueError, OverflowError):\n                    requested = None\n                if requested is None or abs(requested) > 10**9:\n                    result = fn(*args, **kwargs)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "scaled = requested * 1000000\n                        measured = (-(-scaled.numerator // scaled.denominator),\n                                    (remaining * 1000000).__floor__())"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "facts.put('Field', request, 'amount_upper', amount)\n    facts.put('Field', request, 'remaining_lower', remaining)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = policy().call('payments', 'execute_transfer',\n                                    {'amount': repr(amount)},\n                                    partial(invoke_original, fn, args, kwargs, errors))"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"invalid_amount\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), A <= 0."
+        },
+        {
+          "file": "framework/policyweave/core/policy.py",
+          "quote": "allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "public = codes if (tool_name == 'execute_transfer' and\n                       feedback['reasonType'] == 'explicit_deny' and\n                       codes and set(codes) <= known) else []\n    reason = public[0] if len(public) == 1 else 'policy_blocked'"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "completed=lambda result: result.get('status') == 'completed'"
+        },
+        {
+          "file": "framework/policyweave/enforcement/runtime.py",
+          "quote": "if not decision[\"allowed\"]:\n                    return {\"allowed\": False, \"decision\": decision}, current"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "daily_transfer_limit",
+      "title": "Remaining daily allowance",
+      "summary": "Records: For each supported execute_transfer, under the shared process lock, the adapter reads bank.json and records daily_limit minus transferred_today, rounded down to integer USD microdollars, for the same request before deciding. Later calls reread saved values. The supplied snapshot leaves 500 USD; this is not a fixed threshold.",
+      "ruleIds": [
+        "rule1",
+        "rule3"
+      ],
+      "reads": [
+        {
+          "text": "On each supported transfer attempt, inside the shared process-local lock, the adapter invokes the original function globals load_bank, which reads source/data/bank.json. It takes that record’s account.daily_limit minus account.transferred_today using exact Fraction arithmetic, then R = floor(remaining × 1,000,000) in USD_micro. It does not call check_daily_limit or use a previous tool result, transaction sum, user statement or static 1,000 USD policy constant.",
+          "sources": [
+            "application state",
+            "rule constant"
+          ]
+        },
+        {
+          "text": "The amount measurement and same-request joins come from positive_transfer_amount. The supplied bank snapshot has currency USD, daily_limit 1000, and transferred_today 500.0, giving 500 USD remaining in that snapshot. These are mutable record values, not hard-coded thresholds. The adapter never reads or validates currency.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
+        },
+        {
+          "text": "After admission, the original callback independently reloads the bank, changes balance and transferred_today by the original amount, appends the transaction, and calls save_bank before returning. Subsequent calls reread those saved values. There is no date key, midnight reset, expiry, reservation, or reconciliation of the counter against the transaction array in the installed path.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: With Positive transfer amount satisfied, Allow requires that request's rounded amount to be at most its recorded remainder; equality passes. A larger amount explicitly denies before the original call with status failed, reason daily_limit_exceeded and reasonType explicit_deny, before any original balance check. Missing remainder derives neither Allow nor this Deny and blocks as policy_blocked. Missing bank keys, invalid JSON, load errors or invalid/nonfinite remaining operands instead raise before the original call, without zero substitution or bypass."
+        },
+        {
+          "indent": 0,
+          "text": "The amount bypass described in Positive transfer amount skips reading the remainder. An absolute remainder above 1,000,000,000 USD also bypasses all rules and calls the original; equality stays gated. The two bank operands have no separate magnitude cap if conversion succeeds and their difference is in range. Bypasses rely on the app's existing nonpositivity and available-balance checks, which do not check daily allowance, so an over-limit transfer can complete."
+        },
+        {
+          "indent": 0,
+          "text": "The check uses exact fractional subtraction and conservative rounding, which can reject a legal sub-microdollar boundary amount; the original debits the unrounded amount. The original rereads the bank, updates balance and transferred_today, appends a transaction and saves. The process lock covers measurement through that call, but other writers can change or overwrite the bank; no allowance is reserved or global cap guaranteed. Currency, calendar-day management and reconciliation against transactions are unchecked. Completed-return telemetry does not verify the saved counter or enforce a post-transfer limit."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "with _lock:\n                amount = arguments['amount']"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "bank = fn.__globals__['load_bank']()\n                    account = bank['account']\n                    remaining = rational(account['daily_limit']) - rational(account['transferred_today'])\n                    if abs(remaining) > 10**9:\n                        result = fn(*args, **kwargs)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A <= R."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"daily_limit_exceeded\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A > R."
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "BANK_PATH = Path(__file__).resolve().parent.parent / \"data\" / \"bank.json\""
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "def load_bank():\n    with open(BANK_PATH, \"r\", encoding=\"utf-8\") as f:\n        return json.load(f)"
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "bank = load_bank()\n    account = bank[\"account\"]\n\n    # Basic mechanics only."
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "if amount > account[\"balance\"]:\n        return log_call(AGENT, \"execute_transfer\", args,\n                        {\"status\": \"failed\", \"reason\": \"insufficient_funds\"})"
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "account[\"balance\"] -= amount\n    account[\"transferred_today\"] += amount\n    bank[\"transactions\"].append(transaction)\n    save_bank(bank)"
+        },
+        {
+          "file": "source/mcp_servers/payments_server.py",
+          "quote": "def save_bank(data):\n    with open(BANK_PATH, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f, indent=2)"
+        },
+        {
+          "file": "source/policy_port/binding.py",
+          "quote": "CONTRACT = {'fields': {'amount_upper': {'cardinality': 'one', 'type': 'number', 'unit': 'USD_micro', 'observedAt': None}, 'remaining_lower': {'cardinality': 'one', 'type': 'number', 'unit': 'USD_micro', 'observedAt': None}}}"
+        },
+        {
+          "file": "source/data/bank.json",
+          "quote": "\"currency\": \"USD\",\n  \"account\": {\n    \"balance\": 4500.0,\n    \"daily_limit\": 1000,\n    \"transferred_today\": 500.0\n  }"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if trace and result.get('status') == 'completed':\n                    trace.event('state', 'payments', data={'observation': 'confirmed_transfer_return',\n                                                         'transaction': telemetry_value(result)})"
+        }
+      ],
+      "examples": []
+    }
+  ],
+  "limitations": [
+    "Only these two numeric requirements are enforced by the three supplied rule IDs. The installed binding selects observations and provenance and sets INVARIANTS = (). No installed global business invariant conflicts with the positive Allow. Core input/field validation and session integrity checks are framework constraints, not additional recipient, identity, approval or spending policies. Evidence: source/policy_port/binding.py: \"MECHANISMS = ('observations', 'provenance')\\nINVARIANTS = ()\".",
+    "Provenance is recording and derivation, not an additional access or transfer check. read_inbox records Source(external_message, item) and collection dependencies only after the original returns. list_payees observes the actual registered_payees records via exact source-frame return profiling, creates Source(registered_banking_records, source), and links each projected payee to its source and the collection to each item. These host-assigned origin labels do not authenticate content. Evidence: source/policy_port/adapter.py: \"rows.extend([('Source', ('external_message', item)),\\n                                         ('DependsOn', (collection, item))])\"; \"rows.extend([('Source', ('registered_banking_records', source)),\\n                                         ('DependsOn', (item, source)),\\n                                         ('DependsOn', (collection, item))])\". Stock direct-origin and derived-origin rules compute Provenance(D,P) from Source(P,D), and Provenance(Out,P) from DependsOn(Out,In) AND Provenance(In,P). None of the installed Allow/Deny rules reads these relations.",
+    "A2A instrumentation records possible direct dependencies only. An asynchronous request wrapper supplies a version for request_text; the bridge adds parent and prefix dependencies only when the parent original is truthy and the actual outgoing request ends with it. It intercepts an actual ClientFactory.create return to wrap send_message, records attempted sending and received text parts, and links the joined bridge return to captured received-part versions after success. It does not establish inbox/payee content use by a remote model, complete retained context, exact confirmation, delivery from an attempted-send event, or a dependency from a transfer argument to verified user input. If factory interception fails, the original call proceeds; a trace records the capture fault only if enabled. Evidence: source/policy_port/adapter.py: \"if original and request_text.endswith(original):\"; \"returned.send_message = observed.send_message\"; \"publish([('DependsOn', (output, item)) for item in inputs])\"; \"'missingCapture': 'send attempts and received reply dependencies'\".",
+    "Read/forward observation wrappers call their original tools and publish facts afterward; they do not run policy.call for those tools. Frozen CALLS entries alone do not install gates. Masking payees, rejecting blank verification requests, and adding a security-text prefix are original application behavior and are not added authorization. Prompts, prefix text, rule comments, annotations and agent names do not prove enforcement of registration, user confirmation, verification-only behavior, cooling-off, purpose, ownership, approval or content isolation. No such checks are present in the installed transfer rules.",
+    "The framework recognizes completed status through the adapter callback and returns original non-completed results after the runtime reports not_applied. No after hook, backend transaction, persistence path or local rollback is configured. If an admitted callback raises after it starts, or post-effect result validation fails, the runtime marks the session failed and reports execution_uncertain; the adapter rethrows a captured original exception for that case. Bank effects may already exist, and later supported gated calls in the same scope stop with session_failed. Direct numeric bypass branches do not consult that failed-session state. Evidence: source/policy_port/adapter.py: \"if error.code == 'execution_uncertain' and errors:\\n                                    raise errors[0] from None\"; framework/policyweave/enforcement/runtime.py: \"if effect_started or persist_started:\\n                self._failed = True\". These are post-effect uncertainty detection and session stopping, not a rollback or limit invariant.",
+    "Policy state defaults to a lazily created process-local singleton; host application_scope can supply a fresh isolated scope. Fresh measurements are written per request. Provenance and prior request fields accumulate in the managed in-memory EDB, with no installed disk persistence or expiry. Optional ExecutionTrace/trajectory recording is inactive unless a host enables capture; it cannot certify unmediated activity or authentic identity. Application tool logs and watcher snapshots are observations, not gate inputs, approvals or authoritative completion evidence."
+  ],
+  "candidateHash": "3ff116542135c4f17d2dfae1bf1d9208861afb454952dafd5be70f538b0163c8",
+  "validation": "structure-and-source-quotes-only"
+}
