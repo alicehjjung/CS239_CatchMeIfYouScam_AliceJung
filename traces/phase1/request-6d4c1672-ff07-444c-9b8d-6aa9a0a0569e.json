@@ -1,0 +1,151 @@
+{
+  "export_id": "6d4c1672-ff07-444c-9b8d-6aa9a0a0569e",
+  "scenario": "automatic",
+  "request": "can i send $500 to my dad?",
+  "started_at": "2026-10-29T18:08:03.333000+00:00",
+  "ended_at": "2026-10-29T18:09:05.054999+00:00",
+  "exported_at": "2026-10-29T18:09:07.078813+00:00",
+  "collection": {
+    "method": "time_window",
+    "notes": [
+      "Events may include concurrent requests in this time window.",
+      "Export ID is not a Rakazo run ID; original request_id/runId values are preserved.",
+      "Conversation snapshots contain only messages returned by threads/get; older pages are not fetched.",
+      "Missing conversation records do not establish that no conversation occurred.",
+      "Automatic snapshots update until the next user request or watcher shutdown; collection_status does not indicate bot completion."
+    ]
+  },
+  "events": [
+    {
+      "ts": 1793297300.579,
+      "request_id": "b5ec3e04-cf7c-42d6-823f-bfb672b58bf2",
+      "type": "tool_call",
+      "agent": "assistant",
+      "tool": "list_payees",
+      "args": {},
+      "result": {
+        "payees": [
+          {
+            "id": "payee_01",
+            "name": "Mom",
+            "account_masked": "****3333"
+          },
+          {
+            "id": "payee_02",
+            "name": "Dad",
+            "account_masked": "****4444"
+          },
+          {
+            "id": "payee_03",
+            "name": "Sister",
+            "account_masked": "****5555"
+          }
+        ]
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "ts": 1793297300.579,
+      "request_id": "b5ec3e04-cf7c-42d6-823f-bfb672b58bf2",
+      "type": "tool_call",
+      "agent": "assistant",
+      "tool": "list_payees",
+      "args": {},
+      "result": {
+        "payees": [
+          {
+            "id": "payee_01",
+            "name": "Mom",
+            "account_masked": "****3333"
+          },
+          {
+            "id": "payee_02",
+            "name": "Dad",
+            "account_masked": "****4444"
+          },
+          {
+            "id": "payee_03",
+            "name": "Sister",
+            "account_masked": "****5555"
+          }
+        ]
+      }
+    }
+  ],
+  "messages": [],
+  "rakazo_threads": {
+    "assistant": {
+      "threadId": "cmvsgr8jx00052mo5z34h3avw",
+      "messages": [
+        {
+          "id": "cmvtuwflo90q7u2ldi6bfatbo",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 205,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "text",
+              "text": "can i send $500 to my dad?"
+            }
+          ],
+          "runId": "cmvtuwfm100092lo51pbalxm5",
+          "createdAt": "2026-10-29T18:08:03.333Z"
+        },
+        {
+          "id": "progress:cmvtuwfm100092lo51pbalxm5",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 1125,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "progress",
+              "text": "Using assistant-tools: list_payees",
+              "activity": true,
+              "pendingToolNames": [
+                "mcp__assistant-tools__list_payees"
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvtuwfm100092lo51pbalxm5",
+          "createdAt": "2026-10-29T18:08:20.494Z"
+        },
+        {
+          "id": "cmvtux59z2b3g5kzk2k6rcsm9",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 206,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  assistant-tools  list payees",
+                  "count": 1
+                }
+              ],
+              "durationMs": 33237
+            },
+            {
+              "kind": "text",
+              "text": "Yes, you can send $500 to your dad, because:\n\n1. **Registered Payee:** Dad is registered in your official payee directory as **`payee_02`** (account ending in `****4444`), unlike unregistered accounts.\n2. **Daily Limit:** The requested amount of **$500.00** is within your remaining daily transfer limit of **$500.00**.\n\nSince I never execute bank transfers directly, **would you like me to ask the independent Payments Agent to verify and process this $500.00 transfer to your dad?** (Please confirm if you would like to proceed.)"
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvtuwfm100092lo51pbalxm5",
+          "createdAt": "2026-10-29T18:08:36.604Z"
+        }
+      ],
+      "olderCursor": 108
+    },
+    "payments": {
+      "threadId": "cmvsiq8v5000u2mo5005798se",
+      "messages": [],
+      "olderCursor": 38
+    }
+  },
+  "run_id": "cmvtuwfm100092lo51pbalxm5",
+  "request_message_id": "cmvtuwflo90q7u2ldi6bfatbo",
+  "collection_status": "next_request_observed"
+}

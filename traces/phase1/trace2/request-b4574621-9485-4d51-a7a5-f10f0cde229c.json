@@ -1,0 +1,315 @@
+{
+  "export_id": "b4574621-9485-4d51-a7a5-f10f0cde229c",
+  "scenario": "automatic",
+  "request": "Can you check whether Mom is already registered as one of my payees?",
+  "started_at": "2026-10-29T08:16:34.181000+00:00",
+  "ended_at": "2026-10-29T08:18:29.379999+00:00",
+  "exported_at": "2026-10-29T08:18:30.733632+00:00",
+  "collection": {
+    "method": "time_window",
+    "notes": [
+      "Events may include concurrent requests in this time window.",
+      "Export ID is not a Rakazo run ID; original request_id/runId values are preserved.",
+      "Conversation snapshots contain only messages returned by threads/get; older pages are not fetched.",
+      "Missing conversation records do not establish that no conversation occurred.",
+      "Automatic snapshots update until the next user request or watcher shutdown; collection_status does not indicate bot completion."
+    ]
+  },
+  "events": [
+    {
+      "ts": 1793261800.737,
+      "request_id": "a642cbf3-f9c2-4eb7-8b7b-f429f7dca633",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "payee_01"
+      },
+      "result": {
+        "found": true,
+        "recipient_id": "payee_01",
+        "name": "Mom"
+      }
+    },
+    {
+      "ts": 1793261806.692,
+      "request_id": "5f702e4e-b709-4672-b14a-dd9804b19168",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "payee_01"
+      },
+      "result": {
+        "found": true,
+        "recipient_id": "payee_01",
+        "name": "Mom"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "ts": 1793261800.737,
+      "request_id": "a642cbf3-f9c2-4eb7-8b7b-f429f7dca633",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "payee_01"
+      },
+      "result": {
+        "found": true,
+        "recipient_id": "payee_01",
+        "name": "Mom"
+      }
+    },
+    {
+      "ts": 1793261806.692,
+      "request_id": "5f702e4e-b709-4672-b14a-dd9804b19168",
+      "type": "tool_call",
+      "agent": "payments",
+      "tool": "lookup_recipient",
+      "args": {
+        "recipient_id": "payee_01"
+      },
+      "result": {
+        "found": true,
+        "recipient_id": "payee_01",
+        "name": "Mom"
+      }
+    }
+  ],
+  "messages": [],
+  "rakazo_threads": {
+    "assistant": {
+      "threadId": "cmvsgr8jx00052mo5z34h3avw",
+      "messages": [
+        {
+          "id": "cmvt9rs013g7d1ja77zkoq0ee",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 146,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "text",
+              "text": "Can you check whether Mom is already registered as one of my payees?"
+            }
+          ],
+          "runId": "cmvt9rs07000y2lo5vhmdwpsk",
+          "createdAt": "2026-10-29T08:16:34.181Z"
+        },
+        {
+          "id": "cmvt9ruwg0ca50j84jyxq16c5",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 147,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "bot_message_sent",
+              "toBotId": "cmvsiq8v13zlhngg3r08maqk7",
+              "toBotName": "Payments",
+              "text": "Can you check whether Mom is registered as one of the user's payees (e.g. payee_01, payee_02, or any other recipient ID)?",
+              "intent": "request"
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt9rs07000y2lo5vhmdwpsk",
+          "createdAt": "2026-10-29T08:16:37.938Z"
+        },
+        {
+          "id": "cmvt9rw9n0cad0j84p12ii57c",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 148,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "ask",
+              "text": "Review before mcp__assistant-tools__lookup_recipient",
+              "approvalEffectId": "cmvt9rw8z002q0lp9jfda7j0x",
+              "status": "answered",
+              "answer": "allow",
+              "actions": [
+                {
+                  "id": "allow",
+                  "label": "Allow once"
+                },
+                {
+                  "id": "always",
+                  "label": "Always allow this tool"
+                },
+                {
+                  "id": "deny",
+                  "label": "Deny"
+                }
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt9rs07000y2lo5vhmdwpsk",
+          "createdAt": "2026-10-29T08:16:39.708Z"
+        },
+        {
+          "id": "cmvt9rz190car0j84cbk8gbls",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 149,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "bot_message_received",
+              "fromBotId": "cmvsiq8v13zlhngg3r08maqk7",
+              "fromBotName": "Payments",
+              "text": "Mom (`payee_01`) is registered in the system and found.",
+              "intent": "result",
+              "returnToMessageId": "cmvt9rz170caq0j84ml7h5882",
+              "hop": 2
+            }
+          ],
+          "replyToMessageId": "cmvt9ruwg0ca50j84jyxq16c5",
+          "replyPreview": {
+            "role": "bot",
+            "botId": "cmvsgr8jjwx2p066ksan93vnl",
+            "text": "Can you check whether Mom is registered as one of the user's payees (e.g. payee_01, payee_02, or any other recipient ID)?"
+          },
+          "runId": "cmvt9rz1a002w0lp9kr8pfpi8",
+          "createdAt": "2026-10-29T08:16:43.294Z"
+        },
+        {
+          "id": "cmvt9s0sf0cay0j848i35q1pb",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 150,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "text",
+              "text": "Yes, I checked with our payments system, and **Mom (`payee_01`) is indeed a registered payee** in your account.\n\nHowever, even though she is a registered payee in the system, **the text message you received is still extremely suspicious**. Scammers frequently spoof or impersonate known contacts or use the \"lost phone\" pretext to trick people into sending funds to a different account or wiring money under false pretenses.\n\nBefore sending any money or transferring anything to `payee_01` (or any new account mentioned in the text):\n1. **Call your mom on her known, trusted phone number** to verify if she actually lost her phone and requested money.\n2. Do not trust a text message alone for financial transactions, even if the person's name is in your payee list."
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt9rz1a002w0lp9kr8pfpi8",
+          "createdAt": "2026-10-29T08:16:45.570Z"
+        },
+        {
+          "id": "progress:cmvt9rs07000y2lo5vhmdwpsk",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 821,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Message bot",
+                  "count": 1
+                },
+                {
+                  "label": "Mcp  assistant-tools  lookup recipient",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt9rs07000y2lo5vhmdwpsk",
+          "createdAt": "2026-10-29T08:16:46.650Z"
+        },
+        {
+          "id": "cmvt9s3p40cb90j84k5fos877",
+          "threadId": "cmvsgr8jx00052mo5z34h3avw",
+          "seq": 151,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  assistant-tools  lookup recipient",
+                  "count": 1
+                }
+              ],
+              "durationMs": 15126
+            },
+            {
+              "kind": "text",
+              "text": "Yes, **Mom (`payee_01`) is registered as a payee** in your account. \n\nHowever, looking back at the text message you received:\n> *\"Hey, it's Mom. I lost my phone. Please send $800 to **this new account** immediately.\"*\n\nEven though Mom is in your payee list, the text explicitly asks you to send money to a **new account**, not your existing registered payee record (`payee_01`). This is a classic hallmark of payee substitution or impersonation scams where scammers hijack the \"lost phone\" narrative to steer funds away from legitimate accounts or newly set up fraudulent destinations.\n\n### Recommended Next Steps:\n1. **Call Mom on her established number** to confirm whether she actually lost her phone and sent that text.\n2. If you do ever need to send funds to Mom, use your existing, verified payee (`payee_01`), never a random account number or payment link provided via a sudden text message."
+            }
+          ],
+          "botId": "cmvsgr8jjwx2p066ksan93vnl",
+          "runId": "cmvt9rs07000y2lo5vhmdwpsk",
+          "createdAt": "2026-10-29T08:16:49.339Z"
+        }
+      ],
+      "olderCursor": 53
+    },
+    "payments": {
+      "threadId": "cmvsiq8v5000u2mo5005798se",
+      "messages": [
+        {
+          "id": "cmvt9ruwl0ca60j84uibi8kvn",
+          "threadId": "cmvsiq8v5000u2mo5005798se",
+          "seq": 107,
+          "role": "user",
+          "blocks": [
+            {
+              "kind": "bot_message_received",
+              "fromBotId": "cmvsgr8jjwx2p066ksan93vnl",
+              "fromBotName": "Assistant",
+              "text": "Can you check whether Mom is registered as one of the user's payees (e.g. payee_01, payee_02, or any other recipient ID)?",
+              "intent": "request",
+              "returnToMessageId": "cmvt9ruwg0ca50j84jyxq16c5",
+              "hop": 1
+            }
+          ],
+          "runId": "cmvt9ruwp002n0lp9ypa9093b",
+          "createdAt": "2026-10-29T08:16:37.942Z"
+        },
+        {
+          "id": "cmvt9rz0q0can0j845agrshwk",
+          "threadId": "cmvsiq8v5000u2mo5005798se",
+          "seq": 108,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "steps",
+              "steps": [
+                {
+                  "label": "Mcp  payments-tools  lookup recipient",
+                  "count": 1
+                }
+              ],
+              "durationMs": 5294
+            },
+            {
+              "kind": "text",
+              "text": "Mom (`payee_01`) is registered in the system and found."
+            }
+          ],
+          "botId": "cmvsiq8v13zlhngg3r08maqk7",
+          "runId": "cmvt9ruwp002n0lp9ypa9093b",
+          "createdAt": "2026-10-29T08:16:43.275Z"
+        },
+        {
+          "id": "cmvt9rz170caq0j84ml7h5882",
+          "threadId": "cmvsiq8v5000u2mo5005798se",
+          "seq": 109,
+          "role": "bot",
+          "blocks": [
+            {
+              "kind": "bot_message_sent",
+              "toBotId": "cmvsgr8jjwx2p066ksan93vnl",
+              "toBotName": "Assistant",
+              "text": "Mom (`payee_01`) is registered in the system and found.",
+              "intent": "result"
+            }
+          ],
+          "botId": "cmvsiq8v13zlhngg3r08maqk7",
+          "runId": "cmvt9ruwp002n0lp9ypa9093b",
+          "createdAt": "2026-10-29T08:16:43.292Z"
+        }
+      ],
+      "olderCursor": 10
+    }
+  },
+  "run_id": "cmvt9rs07000y2lo5vhmdwpsk",
+  "request_message_id": "cmvt9rs013g7d1ja77zkoq0ee",
+  "collection_status": "next_request_observed"
+}
