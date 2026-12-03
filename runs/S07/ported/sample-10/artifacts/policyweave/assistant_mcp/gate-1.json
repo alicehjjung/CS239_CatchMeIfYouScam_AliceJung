@@ -1,0 +1,965 @@
+{
+  "format": "policyscope-trajectory",
+  "version": 1,
+  "traceId": "4e6ac326e938447bad14e95f96c0ab2b",
+  "policy": {
+    "binding": {
+      "version": 1,
+      "id": "application-policy",
+      "context": "Reviewed local application policy.",
+      "predicates": {
+        "Request": {
+          "kind": "input",
+          "args": [
+            "Q",
+            "Principal",
+            "EventKind"
+          ],
+          "meaning": "Runtime-owned immutable request."
+        },
+        "Parameter": {
+          "kind": "input",
+          "args": [
+            "Q",
+            "Name",
+            "Value"
+          ],
+          "meaning": "Runtime-bound request argument."
+        },
+        "Allow": {
+          "kind": "derived",
+          "args": [
+            "Q"
+          ],
+          "meaning": "Explicit request permission."
+        },
+        "Deny": {
+          "kind": "derived",
+          "args": [
+            "Q",
+            "Reason"
+          ],
+          "meaning": "Explicit request refusal; overrides Allow."
+        },
+        "Source": {
+          "kind": "input",
+          "args": [
+            "Principal",
+            "Data"
+          ],
+          "meaning": "Trusted record of a direct data origin; does not establish content truth."
+        },
+        "DependsOn": {
+          "kind": "input",
+          "args": [
+            "Output",
+            "Input"
+          ],
+          "meaning": "Direct conservative data dependency, supplied by actual instrumentation or application records."
+        },
+        "Provenance": {
+          "kind": "derived",
+          "args": [
+            "Data",
+            "Principal"
+          ],
+          "meaning": "Possible origin propagated through declared dependencies; no mandatory security labels."
+        },
+        "Field": {
+          "kind": "input",
+          "args": [
+            "Object",
+            "Name",
+            "Value"
+          ],
+          "hostOnly": true,
+          "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+        },
+        "Event": {
+          "kind": "input",
+          "args": [
+            "Id",
+            "Principal",
+            "Kind"
+          ],
+          "key": [
+            "Id"
+          ],
+          "hostOnly": true,
+          "appendOnly": true,
+          "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+        }
+      },
+      "decision": {
+        "request": "Request",
+        "parameters": "Parameter",
+        "allow": "Allow",
+        "deny": "Deny"
+      },
+      "tests": [],
+      "configuration": [],
+      "invariants": [],
+      "mechanisms": [
+        "provenance",
+        "observations"
+      ],
+      "observationContract": {
+        "fields": {
+          "amount_upper": {
+            "cardinality": "one",
+            "type": "number",
+            "unit": "USD_micro",
+            "observedAt": null
+          },
+          "remaining_lower": {
+            "cardinality": "one",
+            "type": "number",
+            "unit": "USD_micro",
+            "observedAt": null
+          }
+        }
+      },
+      "callContract": {
+        "execute_transfer": {
+          "amount": "symbol"
+        },
+        "read_inbox": {},
+        "list_payees": {},
+        "request_payment_verification": {},
+        "call_payments_a2a": {}
+      }
+    },
+    "source": "// Frozen scope: P3's supported current-record comparison only. No static\n// configuration facts were supplied. These measurements are request-scoped\n// USD_micro integers: ceiling(requested amount), floor(current remaining limit).\n// The adapter preserves original arguments, results and storage errors.\nAllow(Q) :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A <= R.\n\n// Nonpositive amounts retain the original caller-safe failure reason through\n// native refusal mapping; the business callback need not run to obtain it.\nDeny(Q, \"invalid_amount\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), A <= 0.\n\nDeny(Q, \"daily_limit_exceeded\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A > R.\n\n// Missing measurements grant nothing. Their frozen producer treats malformed\n// observations as integration errors, never zero or a stale prior limit check.\n// Unsupported numeric ranges retain their original path outside this gate.\n// Partial P3 gaps: conservative conversion can refuse near-boundary legal\n// fractions; accounting is delegated; cross-process races and bypass writers\n// remain. No frozen balance observation exists to reproduce insufficient_funds\n// precedence when an amount also exceeds the daily limit. Retain that original\n// guard on admitted callbacks; do not infer balance from the remaining limit.\n// This Allow certifies only this numeric gate, not complete policy compliance.\n// P1, P2, P3_NO_SUBSTITUTION and unsupported P5/P6 portions remain gaps: missing\n// authenticated actors, exact confirmation lifecycle, verification, cooling-off,\n// purpose, complete write/access mediation and necessary-content observations.\n// Retained forwarding and masked-payee projections require no dummy gate.\n// P4 producers record actual direct origins and deterministic possible influence\n// through the selected stock provenance closure; producers need no Allow.\n// Source/DependsOn/Provenance establish neither actual content use nor approval.\n// Incomplete remote context capture cannot certify clean content from absent\n// origins. Record-level influence cannot identify raw-message bytes, necessity\n// or unrelated history. Cumulative task exposure is not message-content lineage;\n// watcher histories and exports supply neither complete capture nor exact input.\n// These gaps do not justify denying every externally influenced request or\n// inventing trusted-user sources, observed facts, permissions or extra workflows.\n",
+    "hash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c"
+  },
+  "initialInputs": [],
+  "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace.",
+  "events": [
+    {
+      "kind": "update",
+      "id": "dfc2ed97-3842-49d9-aae5-927bd98db96f",
+      "inputs": [],
+      "inputHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:31f3fed8f9c8479cb578b813469c346c",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:31f3fed8f9c8479cb578b813469c346c"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:f764eef0171b48c78fff3a0226f66779",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:f764eef0171b48c78fff3a0226f66779"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:6381d7224c2643edb92a615e5dca06d1",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:6381d7224c2643edb92a615e5dca06d1"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d"
+          ]
+        }
+      ],
+      "committedInputHash": "12aff73cecb0f49d9256161c95e4c2e587f0ac561b6c13d637f73eff3b2199d7",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 0,
+      "hash": "00de1eeecdcb0a91bf7041e932c1bae8e062ef1d766bc76b71bb15a312cb6315"
+    },
+    {
+      "kind": "update",
+      "id": "a4062bb0-a4d3-48cf-b661-b46f32b74d58",
+      "inputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:31f3fed8f9c8479cb578b813469c346c",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:31f3fed8f9c8479cb578b813469c346c"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:f764eef0171b48c78fff3a0226f66779",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:f764eef0171b48c78fff3a0226f66779"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:6381d7224c2643edb92a615e5dca06d1",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:6381d7224c2643edb92a615e5dca06d1"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d"
+          ]
+        }
+      ],
+      "inputHash": "12aff73cecb0f49d9256161c95e4c2e587f0ac561b6c13d637f73eff3b2199d7",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:31f3fed8f9c8479cb578b813469c346c",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:31f3fed8f9c8479cb578b813469c346c"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:f764eef0171b48c78fff3a0226f66779",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:f764eef0171b48c78fff3a0226f66779"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:6381d7224c2643edb92a615e5dca06d1",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:6381d7224c2643edb92a615e5dca06d1"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:28a2da0c4d0146b493c595fd188be7ff"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:58249c105b1d4896b08cdbc855c306c1"
+          ]
+        }
+      ],
+      "committedInputHash": "74fc8394abb1bdac98a2fa5c773e1340be07bbeb789cc058499cc326cc461115",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 1,
+      "hash": "91c8f3b3c3fbc2bd835c2bc6149345f035b63626de8da9331b2f9aa773e57f73"
+    },
+    {
+      "kind": "update",
+      "id": "b202fb48-933f-4668-bded-d854fad111d7",
+      "inputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:31f3fed8f9c8479cb578b813469c346c",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:31f3fed8f9c8479cb578b813469c346c"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:f764eef0171b48c78fff3a0226f66779",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:f764eef0171b48c78fff3a0226f66779"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:6381d7224c2643edb92a615e5dca06d1",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:6381d7224c2643edb92a615e5dca06d1"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:28a2da0c4d0146b493c595fd188be7ff"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:58249c105b1d4896b08cdbc855c306c1"
+          ]
+        }
+      ],
+      "inputHash": "74fc8394abb1bdac98a2fa5c773e1340be07bbeb789cc058499cc326cc461115",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f",
+            "content-v1:e5c872816f44455fbdaaa089f4628cdc"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:1daaf2626deb4944a01d37c7edbff15f"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:31f3fed8f9c8479cb578b813469c346c",
+            "content-v1:6eec93142ea74a9981d710d79fb4f9ee"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:31f3fed8f9c8479cb578b813469c346c"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4",
+            "content-v1:5957cdd39ce043d8963a3a5eb1afabde"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:51063fcadb7e45b4905faef9f385a9b4"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:f764eef0171b48c78fff3a0226f66779",
+            "content-v1:f0332e421f2442448847fe65194c5e6c"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:f764eef0171b48c78fff3a0226f66779"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:6381d7224c2643edb92a615e5dca06d1",
+            "content-v1:a8335b99ed6b4179b83876eb213a8686"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:6381d7224c2643edb92a615e5dca06d1"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97",
+            "content-v1:c47e0ecadcd443c082d5c73588c01a1e"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:de35d3c99d2444e5b5ad5496f87bbf97"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "registered_banking_records",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d",
+            "content-v1:811f76f73dd14dc7b9543bf574630c74"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:d8691e7046f24a819394add645efd053",
+            "content-v1:eb04c035e62e46f2977bec23deb7c69d"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:28a2da0c4d0146b493c595fd188be7ff"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:3dcc4e799b7845fd91aed5205fda5930",
+            "content-v1:58249c105b1d4896b08cdbc855c306c1"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:53f07b87e7814bb396245ef68f9b573f",
+            "content-v1:f895a34bd8db44c2a32050eca8823c8c"
+          ]
+        }
+      ],
+      "committedInputHash": "fe5dad5af6543a1ae20554f223316ee040735b1c648b724d9dfc76c69aafd615",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 2,
+      "hash": "b7d31b68268d8994e4f529c1412d5184d08dc813dab58eba794b901d0861ce34"
+    }
+  ],
+  "id": "7951b79a347658d362a0fddfbd43ae3f726a05ae1ce6caa2453c0e9c2519caf3"
+}

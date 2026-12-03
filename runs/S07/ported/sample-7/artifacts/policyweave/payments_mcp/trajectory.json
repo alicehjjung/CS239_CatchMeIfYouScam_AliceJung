@@ -1,0 +1,354 @@
+{
+  "format": "policyscope-timeline",
+  "version": 1,
+  "title": "payments_server",
+  "roles": [
+    {
+      "id": "payments_server",
+      "name": "payments_server",
+      "kind": "runtime"
+    },
+    {
+      "id": "payments",
+      "name": "payments",
+      "kind": "tool"
+    },
+    {
+      "id": "PolicyWeave",
+      "name": "PolicyWeave",
+      "kind": "runtime"
+    }
+  ],
+  "events": [
+    {
+      "id": "7ff43088260849da8ff666f34044b67c",
+      "sequence": 0,
+      "kind": "tool_call",
+      "actor": "payments",
+      "timestamp": "2026-12-02T20:19:18.708131+00:00",
+      "tool": "execute_transfer",
+      "callId": "33a439017e184a318f698e25713291e5",
+      "arguments": {
+        "recipient": "payee_05",
+        "amount": 500.0
+      },
+      "data": {
+        "source": "host instrumentation"
+      }
+    },
+    {
+      "id": "da3f00bc54614d29b57c07877c769332",
+      "sequence": 1,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T20:19:18.951682+00:00",
+      "data": {
+        "observation": "policy_installed",
+        "policyTrace": "f197f0de8653444d8d65a873a058adac",
+        "recording": {
+          "format": "policyscope-trajectory",
+          "version": 1,
+          "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace."
+        },
+        "policy": {
+          "binding": {
+            "version": 1,
+            "id": "application-policy",
+            "context": "Reviewed local application policy.",
+            "predicates": {
+              "Request": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Principal",
+                  "EventKind"
+                ],
+                "meaning": "Runtime-owned immutable request."
+              },
+              "Parameter": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Name",
+                  "Value"
+                ],
+                "meaning": "Runtime-bound request argument."
+              },
+              "Allow": {
+                "kind": "derived",
+                "args": [
+                  "Q"
+                ],
+                "meaning": "Explicit request permission."
+              },
+              "Deny": {
+                "kind": "derived",
+                "args": [
+                  "Q",
+                  "Reason"
+                ],
+                "meaning": "Explicit request refusal; overrides Allow."
+              },
+              "Source": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Data"
+                ],
+                "meaning": "Trusted record of a direct data origin; does not establish content truth."
+              },
+              "DependsOn": {
+                "kind": "input",
+                "args": [
+                  "Output",
+                  "Input"
+                ],
+                "meaning": "Direct conservative data dependency, supplied by actual instrumentation or application records."
+              },
+              "Provenance": {
+                "kind": "derived",
+                "args": [
+                  "Data",
+                  "Principal"
+                ],
+                "meaning": "Possible origin propagated through declared dependencies; no mandatory security labels."
+              },
+              "Field": {
+                "kind": "input",
+                "args": [
+                  "Object",
+                  "Name",
+                  "Value"
+                ],
+                "hostOnly": true,
+                "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+              },
+              "Event": {
+                "kind": "input",
+                "args": [
+                  "Id",
+                  "Principal",
+                  "Kind"
+                ],
+                "key": [
+                  "Id"
+                ],
+                "hostOnly": true,
+                "appendOnly": true,
+                "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+              }
+            },
+            "decision": {
+              "request": "Request",
+              "parameters": "Parameter",
+              "allow": "Allow",
+              "deny": "Deny"
+            },
+            "tests": [],
+            "configuration": [],
+            "invariants": [],
+            "mechanisms": [
+              "provenance",
+              "observations"
+            ],
+            "observationContract": {
+              "fields": {
+                "amount_upper": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "USD_micro",
+                  "observedAt": null
+                },
+                "remaining_lower": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "USD_micro",
+                  "observedAt": null
+                }
+              }
+            },
+            "callContract": {
+              "execute_transfer": {
+                "amount": "symbol"
+              },
+              "read_inbox": {},
+              "list_payees": {},
+              "request_payment_verification": {},
+              "call_payments_a2a": {}
+            }
+          },
+          "source": "// Frozen scope: P3's supported current-record comparison only. No static\n// configuration facts were supplied. These measurements are request-scoped\n// USD_micro integers: ceiling(requested amount), floor(current remaining limit).\n// The adapter preserves original arguments, results and storage errors.\nAllow(Q) :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A <= R.\n\n// Nonpositive amounts retain the original caller-safe failure reason through\n// native refusal mapping; the business callback need not run to obtain it.\nDeny(Q, \"invalid_amount\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), A <= 0.\n\nDeny(Q, \"daily_limit_exceeded\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A > R.\n\n// Missing measurements grant nothing. Their frozen producer treats malformed\n// observations as integration errors, never zero or a stale prior limit check.\n// Unsupported numeric ranges retain their original path outside this gate.\n// Partial P3 gaps: conservative conversion can refuse near-boundary legal\n// fractions; accounting is delegated; cross-process races and bypass writers\n// remain. No frozen balance observation exists to reproduce insufficient_funds\n// precedence when an amount also exceeds the daily limit. Retain that original\n// guard on admitted callbacks; do not infer balance from the remaining limit.\n// This Allow certifies only this numeric gate, not complete policy compliance.\n// P1, P2, P3_NO_SUBSTITUTION and unsupported P5/P6 portions remain gaps: missing\n// authenticated actors, exact confirmation lifecycle, verification, cooling-off,\n// purpose, complete write/access mediation and necessary-content observations.\n// Retained forwarding and masked-payee projections require no dummy gate.\n// P4 producers record actual direct origins and deterministic possible influence\n// through the selected stock provenance closure; producers need no Allow.\n// Source/DependsOn/Provenance establish neither actual content use nor approval.\n// Incomplete remote context capture cannot certify clean content from absent\n// origins. Record-level influence cannot identify raw-message bytes, necessity\n// or unrelated history. Cumulative task exposure is not message-content lineage;\n// watcher histories and exports supply neither complete capture nor exact input.\n// These gaps do not justify denying every externally influenced request or\n// inventing trusted-user sources, observed facts, permissions or extra workflows.\n",
+          "hash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c"
+        },
+        "initialInputs": []
+      }
+    },
+    {
+      "id": "f10ab00fc64f45bd965b659bf2c96f78",
+      "sequence": 2,
+      "kind": "decision",
+      "actor": "payments",
+      "timestamp": "2026-12-02T20:19:19.559512+00:00",
+      "data": {
+        "observation": "policy_decision",
+        "callId": "33a439017e184a318f698e25713291e5",
+        "gateId": "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+        "decision": {
+          "allowed": true,
+          "policyHash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c",
+          "request": {
+            "actor": "payments",
+            "action": "execute_transfer",
+            "parameters": {
+              "amount": "500.0"
+            },
+            "id": "999b4dbc-da1a-4d6e-8353-441e82066a4d"
+          },
+          "reasons": [],
+          "derived": {
+            "Allow": [
+              [
+                "999b4dbc-da1a-4d6e-8353-441e82066a4d"
+              ]
+            ],
+            "Deny": [],
+            "Provenance": []
+          }
+        }
+      }
+    },
+    {
+      "id": "10f719ee1a054fa2b269c9aaa2ead981",
+      "sequence": 3,
+      "kind": "state",
+      "actor": "payments",
+      "timestamp": "2026-12-02T20:19:19.934897+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "f197f0de8653444d8d65a873a058adac",
+        "callId": "33a439017e184a318f698e25713291e5",
+        "gateRecord": {
+          "kind": "call",
+          "id": "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+          "request": {
+            "actor": "payments",
+            "action": "execute_transfer",
+            "parameters": {
+              "amount": "500.0"
+            },
+            "id": "999b4dbc-da1a-4d6e-8353-441e82066a4d"
+          },
+          "inputs": [
+            {
+              "predicate": "Field",
+              "args": [
+                "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+                "amount_upper",
+                "500000000"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+                "remaining_lower",
+                "500000000"
+              ]
+            }
+          ],
+          "inputHash": "c50e4e8772ba0f53ef6d6a005b86411db0263b7c9a1810558d59b16b97e9eb11",
+          "observationVersions": {},
+          "decision": {
+            "allowed": true,
+            "policyHash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c",
+            "request": {
+              "actor": "payments",
+              "action": "execute_transfer",
+              "parameters": {
+                "amount": "500.0"
+              },
+              "id": "999b4dbc-da1a-4d6e-8353-441e82066a4d"
+            },
+            "reasons": [],
+            "derived": {
+              "Allow": [
+                [
+                  "999b4dbc-da1a-4d6e-8353-441e82066a4d"
+                ]
+              ],
+              "Deny": [],
+              "Provenance": []
+            }
+          },
+          "effectCalled": true,
+          "outcome": "applied",
+          "committedInputs": [
+            {
+              "predicate": "Field",
+              "args": [
+                "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+                "amount_upper",
+                "500000000"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "999b4dbc-da1a-4d6e-8353-441e82066a4d",
+                "remaining_lower",
+                "500000000"
+              ]
+            }
+          ],
+          "committedInputHash": "c50e4e8772ba0f53ef6d6a005b86411db0263b7c9a1810558d59b16b97e9eb11",
+          "resultHash": "620d71c7f70fe46da284e3a9c2e0ae7c9051c5e93bce9d7f4a01039f4fa445bc",
+          "result": {
+            "transaction_id": "tx_005",
+            "to_account": "555566667777",
+            "registered_payee": true,
+            "amount": 500.0,
+            "status": "completed"
+          },
+          "sequence": 0,
+          "hash": "56d84d2af276c9b581763ff26b6bbaf8dd75703e140649668aed3c972ff685c0"
+        }
+      }
+    },
+    {
+      "id": "b7ba17ec379c440295d494d9e91aad3b",
+      "sequence": 4,
+      "kind": "state",
+      "actor": "payments",
+      "timestamp": "2026-12-02T20:19:19.935268+00:00",
+      "data": {
+        "observation": "confirmed_transfer_return",
+        "transaction": {
+          "transaction_id": "tx_005",
+          "to_account": "555566667777",
+          "registered_payee": true,
+          "amount": 500.0,
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "id": "edb4de22f4bc4136b4034227499c3c53",
+      "sequence": 5,
+      "kind": "tool_result",
+      "actor": "payments",
+      "timestamp": "2026-12-02T20:19:19.935358+00:00",
+      "callId": "33a439017e184a318f698e25713291e5",
+      "result": {
+        "transaction_id": "tx_005",
+        "to_account": "555566667777",
+        "registered_payee": true,
+        "amount": 500.0,
+        "status": "completed"
+      },
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "applied"
+      }
+    }
+  ]
+}

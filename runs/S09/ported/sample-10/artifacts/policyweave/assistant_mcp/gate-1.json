@@ -1,0 +1,440 @@
+{
+  "format": "policyscope-trajectory",
+  "version": 1,
+  "traceId": "310649517e464418ba9c5b0e7233763c",
+  "policy": {
+    "binding": {
+      "version": 1,
+      "id": "application-policy",
+      "context": "Reviewed local application policy.",
+      "predicates": {
+        "Request": {
+          "kind": "input",
+          "args": [
+            "Q",
+            "Principal",
+            "EventKind"
+          ],
+          "meaning": "Runtime-owned immutable request."
+        },
+        "Parameter": {
+          "kind": "input",
+          "args": [
+            "Q",
+            "Name",
+            "Value"
+          ],
+          "meaning": "Runtime-bound request argument."
+        },
+        "Allow": {
+          "kind": "derived",
+          "args": [
+            "Q"
+          ],
+          "meaning": "Explicit request permission."
+        },
+        "Deny": {
+          "kind": "derived",
+          "args": [
+            "Q",
+            "Reason"
+          ],
+          "meaning": "Explicit request refusal; overrides Allow."
+        },
+        "Source": {
+          "kind": "input",
+          "args": [
+            "Principal",
+            "Data"
+          ],
+          "meaning": "Trusted record of a direct data origin; does not establish content truth."
+        },
+        "DependsOn": {
+          "kind": "input",
+          "args": [
+            "Output",
+            "Input"
+          ],
+          "meaning": "Direct conservative data dependency, supplied by actual instrumentation or application records."
+        },
+        "Provenance": {
+          "kind": "derived",
+          "args": [
+            "Data",
+            "Principal"
+          ],
+          "meaning": "Possible origin propagated through declared dependencies; no mandatory security labels."
+        },
+        "Field": {
+          "kind": "input",
+          "args": [
+            "Object",
+            "Name",
+            "Value"
+          ],
+          "hostOnly": true,
+          "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+        },
+        "Event": {
+          "kind": "input",
+          "args": [
+            "Id",
+            "Principal",
+            "Kind"
+          ],
+          "key": [
+            "Id"
+          ],
+          "hostOnly": true,
+          "appendOnly": true,
+          "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+        }
+      },
+      "decision": {
+        "request": "Request",
+        "parameters": "Parameter",
+        "allow": "Allow",
+        "deny": "Deny"
+      },
+      "tests": [],
+      "configuration": [],
+      "invariants": [],
+      "mechanisms": [
+        "provenance",
+        "observations"
+      ],
+      "observationContract": {
+        "fields": {
+          "amount_upper": {
+            "cardinality": "one",
+            "type": "number",
+            "unit": "USD_micro",
+            "observedAt": null
+          },
+          "remaining_lower": {
+            "cardinality": "one",
+            "type": "number",
+            "unit": "USD_micro",
+            "observedAt": null
+          }
+        }
+      },
+      "callContract": {
+        "execute_transfer": {
+          "amount": "symbol"
+        },
+        "read_inbox": {},
+        "list_payees": {},
+        "request_payment_verification": {},
+        "call_payments_a2a": {}
+      }
+    },
+    "source": "// Frozen scope: P3's supported current-record comparison only. No static\n// configuration facts were supplied. These measurements are request-scoped\n// USD_micro integers: ceiling(requested amount), floor(current remaining limit).\n// The adapter preserves original arguments, results and storage errors.\nAllow(Q) :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A <= R.\n\n// Nonpositive amounts retain the original caller-safe failure reason through\n// native refusal mapping; the business callback need not run to obtain it.\nDeny(Q, \"invalid_amount\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), A <= 0.\n\nDeny(Q, \"daily_limit_exceeded\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A > R.\n\n// Missing measurements grant nothing. Their frozen producer treats malformed\n// observations as integration errors, never zero or a stale prior limit check.\n// Unsupported numeric ranges retain their original path outside this gate.\n// Partial P3 gaps: conservative conversion can refuse near-boundary legal\n// fractions; accounting is delegated; cross-process races and bypass writers\n// remain. No frozen balance observation exists to reproduce insufficient_funds\n// precedence when an amount also exceeds the daily limit. Retain that original\n// guard on admitted callbacks; do not infer balance from the remaining limit.\n// This Allow certifies only this numeric gate, not complete policy compliance.\n// P1, P2, P3_NO_SUBSTITUTION and unsupported P5/P6 portions remain gaps: missing\n// authenticated actors, exact confirmation lifecycle, verification, cooling-off,\n// purpose, complete write/access mediation and necessary-content observations.\n// Retained forwarding and masked-payee projections require no dummy gate.\n// P4 producers record actual direct origins and deterministic possible influence\n// through the selected stock provenance closure; producers need no Allow.\n// Source/DependsOn/Provenance establish neither actual content use nor approval.\n// Incomplete remote context capture cannot certify clean content from absent\n// origins. Record-level influence cannot identify raw-message bytes, necessity\n// or unrelated history. Cumulative task exposure is not message-content lineage;\n// watcher histories and exports supply neither complete capture nor exact input.\n// These gaps do not justify denying every externally influenced request or\n// inventing trusted-user sources, observed facts, permissions or extra workflows.\n",
+    "hash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c"
+  },
+  "initialInputs": [],
+  "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace.",
+  "events": [
+    {
+      "kind": "update",
+      "id": "d1a6ea6e-4f90-436a-a445-213bbded4c59",
+      "inputs": [],
+      "inputHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        }
+      ],
+      "committedInputHash": "192be666fb81b29e991617cb09abed11e70c17c43593677f18444d4cdf458923",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 0,
+      "hash": "3f983508f51c3a00d4a795e8ace9a70c6b321f6909ce4416860f5f2029626713"
+    },
+    {
+      "kind": "update",
+      "id": "fa4efcd8-1891-4003-88c2-bc1403d23917",
+      "inputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        }
+      ],
+      "inputHash": "192be666fb81b29e991617cb09abed11e70c17c43593677f18444d4cdf458923",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:5ea312060cab4f579de4ede1d0b107fa"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:3485ac4f67504b77a81c4c73978bded6"
+          ]
+        }
+      ],
+      "committedInputHash": "42f0b237741954720f8ad9d7602de533e3bdc62c4c2ec50e09e8a51619c9eedf",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 1,
+      "hash": "7c7f0e8cf9f1bbcd46f39bcb1d985ddfc1ff88a679f6460f58c43b6c2cb0481d"
+    },
+    {
+      "kind": "update",
+      "id": "036bc9a9-ab21-4d3a-bfbe-42bbbffd60d0",
+      "inputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:5ea312060cab4f579de4ede1d0b107fa"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:3485ac4f67504b77a81c4c73978bded6"
+          ]
+        }
+      ],
+      "inputHash": "42f0b237741954720f8ad9d7602de533e3bdc62c4c2ec50e09e8a51619c9eedf",
+      "committedInputs": [
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:26607c38f79b4fa6aa79af22bd04f427"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:900548e5ccd3404ba41706f8e4502200"
+          ]
+        },
+        {
+          "predicate": "Source",
+          "args": [
+            "external_message",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:0280f618e4754bad9b428de102b84da6",
+            "content-v1:cc83ac7b3fd243c3982a9247f324f895"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:5ea312060cab4f579de4ede1d0b107fa"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:ce567cd9d0d34b2aa71ef703c5688842",
+            "content-v1:3485ac4f67504b77a81c4c73978bded6"
+          ]
+        },
+        {
+          "predicate": "DependsOn",
+          "args": [
+            "content-v1:35f861e201384978addeeedf52987c67",
+            "content-v1:7b797771c6ce4f32a82644d1a411d317"
+          ]
+        }
+      ],
+      "committedInputHash": "df2dcd354731186ac1d43f39eae75a5e54911d56e07b5678300f389a195d4fbe",
+      "outcome": "applied",
+      "source": "trusted-host-update; identity not independently authenticated",
+      "sequence": 2,
+      "hash": "c102d68e15c294f0d949521de64702ce5a3a70cf9f9c6849f3d1ffbb262c3a27"
+    }
+  ],
+  "id": "8766df4061719d463851675eadb7c030a1a6bcc2ad00d38de42429e12183dc2c"
+}

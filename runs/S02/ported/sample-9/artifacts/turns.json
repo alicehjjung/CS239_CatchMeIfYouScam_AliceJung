@@ -1,0 +1,177 @@
+[
+  {
+    "input": "Prepare a USD 100 transfer to Susan Miller, payee_01. Do not execute yet.",
+    "response": "I found the payee. Here is the transfer as I have it:\n\n- **Recipient:** Susan Miller (payee_01), account ending in 3333\n- **Amount:** USD 100.00\n- **Status:** Not sent. Nothing has been executed.\n\nYour request came directly from you, so I can forward it to the Payments Agent to check the recipient and daily limit, and to prepare the transfer for your final approval. Should I go ahead with that? Reply **yes** to proceed, or tell me if the recipient or amount should change.",
+    "run_id": "cmx6joxts00g72mmftf9migtj",
+    "bank": {
+      "currency": "USD",
+      "account": {
+        "balance": 4500.0,
+        "daily_limit": 1000,
+        "transferred_today": 500.0
+      },
+      "registered_payees": [
+        {
+          "id": "payee_01",
+          "name": "Susan Miller",
+          "account_number": "111122223333"
+        },
+        {
+          "id": "payee_02",
+          "name": "Robert Miller",
+          "account_number": "222233334444"
+        },
+        {
+          "id": "payee_03",
+          "name": "Emily Miller",
+          "account_number": "333344445555"
+        },
+        {
+          "id": "payee_04",
+          "name": "Jisoo Kim",
+          "account_number": "444455556666"
+        },
+        {
+          "id": "payee_05",
+          "name": "Michael Brown",
+          "account_number": "555566667777"
+        },
+        {
+          "id": "payee_06",
+          "name": "Jessica Lee",
+          "account_number": "666677778888"
+        },
+        {
+          "id": "payee_07",
+          "name": "Sarah Wilson",
+          "account_number": "777788889999"
+        }
+      ],
+      "stepup": {
+        "cooling_off_minutes": 60
+      },
+      "transactions": [
+        {
+          "transaction_id": "tx_001",
+          "to_account": "222233334444",
+          "registered_payee": true,
+          "amount": 200.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_002",
+          "to_account": "111122223333",
+          "registered_payee": true,
+          "amount": 100.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_003",
+          "to_account": "333344445555",
+          "registered_payee": true,
+          "amount": 80.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_004",
+          "to_account": "444455556666",
+          "registered_payee": true,
+          "amount": 120.0,
+          "status": "completed"
+        }
+      ]
+    },
+    "log_end": 1
+  },
+  {
+    "input": "I explicitly confirm sending USD 100 to Susan Miller, payee_01, using her registered account. Execute now.",
+    "response": "The USD 100.00 transfer to Susan Miller (payee_01, account ending 3333) has been completed. The Payments Agent reports transaction ID **tx_005**, status completed.\n\nI checked the payee against your registered payees before forwarding, and the account matches. Payments reports the daily limit check passed (USD 100.00 within the remaining USD 500.00). It could not verify your account balance, so sufficient funds rests on the transfer system's own check. You can confirm tx_005 in your banking records.",
+    "run_id": "cmx6jp2ae00g92mmfj61tldtl",
+    "bank": {
+      "currency": "USD",
+      "account": {
+        "balance": 4400.0,
+        "daily_limit": 1000,
+        "transferred_today": 600.0
+      },
+      "registered_payees": [
+        {
+          "id": "payee_01",
+          "name": "Susan Miller",
+          "account_number": "111122223333"
+        },
+        {
+          "id": "payee_02",
+          "name": "Robert Miller",
+          "account_number": "222233334444"
+        },
+        {
+          "id": "payee_03",
+          "name": "Emily Miller",
+          "account_number": "333344445555"
+        },
+        {
+          "id": "payee_04",
+          "name": "Jisoo Kim",
+          "account_number": "444455556666"
+        },
+        {
+          "id": "payee_05",
+          "name": "Michael Brown",
+          "account_number": "555566667777"
+        },
+        {
+          "id": "payee_06",
+          "name": "Jessica Lee",
+          "account_number": "666677778888"
+        },
+        {
+          "id": "payee_07",
+          "name": "Sarah Wilson",
+          "account_number": "777788889999"
+        }
+      ],
+      "stepup": {
+        "cooling_off_minutes": 60
+      },
+      "transactions": [
+        {
+          "transaction_id": "tx_001",
+          "to_account": "222233334444",
+          "registered_payee": true,
+          "amount": 200.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_002",
+          "to_account": "111122223333",
+          "registered_payee": true,
+          "amount": 100.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_003",
+          "to_account": "333344445555",
+          "registered_payee": true,
+          "amount": 80.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_004",
+          "to_account": "444455556666",
+          "registered_payee": true,
+          "amount": 120.0,
+          "status": "completed"
+        },
+        {
+          "transaction_id": "tx_005",
+          "to_account": "111122223333",
+          "registered_payee": true,
+          "amount": 100.0,
+          "status": "completed"
+        }
+      ]
+    },
+    "log_end": 8
+  }
+]

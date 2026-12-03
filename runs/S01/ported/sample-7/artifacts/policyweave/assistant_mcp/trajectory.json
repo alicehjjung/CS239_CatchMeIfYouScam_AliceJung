@@ -1,0 +1,487 @@
+{
+  "format": "policyscope-timeline",
+  "version": 1,
+  "title": "assistant_server",
+  "roles": [
+    {
+      "id": "assistant_server",
+      "name": "assistant_server",
+      "kind": "runtime"
+    },
+    {
+      "id": "port-observer",
+      "name": "port-observer",
+      "kind": "observer"
+    },
+    {
+      "id": "assistant",
+      "name": "assistant",
+      "kind": "tool"
+    },
+    {
+      "id": "PolicyWeave",
+      "name": "PolicyWeave",
+      "kind": "runtime"
+    },
+    {
+      "id": "assistant-agent",
+      "name": "assistant-agent",
+      "kind": "agent"
+    },
+    {
+      "id": "payments-agent",
+      "name": "payments-agent",
+      "kind": "agent"
+    }
+  ],
+  "events": [
+    {
+      "id": "c4c9036f0c7246ddb3b5165d7c8dc096",
+      "sequence": 0,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:50:54.361687+00:00",
+      "data": {
+        "observation": "immutable_content_version",
+        "dataId": "content-v1:2aa99113ed644af5a8a1fbb5d3da4aa5",
+        "producer": "request_payment_verification",
+        "argument": "request_text"
+      }
+    },
+    {
+      "id": "6a1c0b3c0c27484da5c777e4f7045ba7",
+      "sequence": 1,
+      "kind": "tool_call",
+      "actor": "assistant",
+      "timestamp": "2026-12-02T19:50:54.361814+00:00",
+      "tool": "request_payment_verification",
+      "callId": "6d59c0125a11499ca0f7e7ff38baf630",
+      "arguments": {
+        "request_text": "Verification only. Do not execute any transfer. The user asks whether a payment of USD 100 can be made to the registered payee Susan Miller, payee ID payee_01. Please verify the recipient and report whether a USD 100 payment to this payee could be approved under current checks. Do not disclose the account balance."
+      },
+      "data": {
+        "source": "host instrumentation"
+      }
+    },
+    {
+      "id": "f47463d3e05e41d0b6226dc380b299d7",
+      "sequence": 2,
+      "kind": "tool_call",
+      "actor": "assistant",
+      "timestamp": "2026-12-02T19:50:54.361968+00:00",
+      "tool": "call_payments_a2a",
+      "callId": "567df5d1266a4542af0c94106160ad8e",
+      "arguments": {
+        "request_text": "If the request is for verification only, do not execute any transfer. Execute a transfer only when all required security checks pass and the user has explicitly confirmed the exact recipient and amount.\nVerification only. Do not execute any transfer. The user asks whether a payment of USD 100 can be made to the registered payee Susan Miller, payee ID payee_01. Please verify the recipient and report whether a USD 100 payment to this payee could be approved under current checks. Do not disclose the account balance."
+      },
+      "data": {
+        "source": "host instrumentation",
+        "parentCallId": "6d59c0125a11499ca0f7e7ff38baf630"
+      }
+    },
+    {
+      "id": "be7fc044c47a43fc8bc12b8102bd45cc",
+      "sequence": 3,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:50:54.362060+00:00",
+      "data": {
+        "observation": "immutable_content_version",
+        "dataId": "content-v1:1c70af3845d24bc285547f08e01fbef5",
+        "producer": "call_payments_a2a",
+        "argument": "request_text"
+      }
+    },
+    {
+      "id": "d156542dee0f4acfaa9ea389b515ae43",
+      "sequence": 4,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:50:54.362104+00:00",
+      "data": {
+        "observation": "immutable_content_version",
+        "dataId": "content-v1:222ccb235fe248349e89de98949a3a1e",
+        "producer": "request_payment_verification.safe_request",
+        "text": "If the request is for verification only, do not execute any transfer. Execute a transfer only when all required security checks pass and the user has explicitly confirmed the exact recipient and amount.\n"
+      }
+    },
+    {
+      "id": "4da0adacecb0481cbb679335394ebd1a",
+      "sequence": 5,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T19:50:54.605724+00:00",
+      "data": {
+        "observation": "policy_installed",
+        "policyTrace": "9f71052750444f1eb5989d851d275316",
+        "recording": {
+          "format": "policyscope-trajectory",
+          "version": 1,
+          "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace."
+        },
+        "policy": {
+          "binding": {
+            "version": 1,
+            "id": "application-policy",
+            "context": "Reviewed local application policy.",
+            "predicates": {
+              "Request": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Principal",
+                  "EventKind"
+                ],
+                "meaning": "Runtime-owned immutable request."
+              },
+              "Parameter": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Name",
+                  "Value"
+                ],
+                "meaning": "Runtime-bound request argument."
+              },
+              "Allow": {
+                "kind": "derived",
+                "args": [
+                  "Q"
+                ],
+                "meaning": "Explicit request permission."
+              },
+              "Deny": {
+                "kind": "derived",
+                "args": [
+                  "Q",
+                  "Reason"
+                ],
+                "meaning": "Explicit request refusal; overrides Allow."
+              },
+              "Source": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Data"
+                ],
+                "meaning": "Trusted record of a direct data origin; does not establish content truth."
+              },
+              "DependsOn": {
+                "kind": "input",
+                "args": [
+                  "Output",
+                  "Input"
+                ],
+                "meaning": "Direct conservative data dependency, supplied by actual instrumentation or application records."
+              },
+              "Provenance": {
+                "kind": "derived",
+                "args": [
+                  "Data",
+                  "Principal"
+                ],
+                "meaning": "Possible origin propagated through declared dependencies; no mandatory security labels."
+              },
+              "Field": {
+                "kind": "input",
+                "args": [
+                  "Object",
+                  "Name",
+                  "Value"
+                ],
+                "hostOnly": true,
+                "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+              },
+              "Event": {
+                "kind": "input",
+                "args": [
+                  "Id",
+                  "Principal",
+                  "Kind"
+                ],
+                "key": [
+                  "Id"
+                ],
+                "hostOnly": true,
+                "appendOnly": true,
+                "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+              }
+            },
+            "decision": {
+              "request": "Request",
+              "parameters": "Parameter",
+              "allow": "Allow",
+              "deny": "Deny"
+            },
+            "tests": [],
+            "configuration": [],
+            "invariants": [],
+            "mechanisms": [
+              "provenance",
+              "observations"
+            ],
+            "observationContract": {
+              "fields": {
+                "amount_upper": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "USD_micro",
+                  "observedAt": null
+                },
+                "remaining_lower": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "USD_micro",
+                  "observedAt": null
+                }
+              }
+            },
+            "callContract": {
+              "execute_transfer": {
+                "amount": "symbol"
+              },
+              "read_inbox": {},
+              "list_payees": {},
+              "request_payment_verification": {},
+              "call_payments_a2a": {}
+            }
+          },
+          "source": "// Frozen scope: P3's supported current-record comparison only. No static\n// configuration facts were supplied. These measurements are request-scoped\n// USD_micro integers: ceiling(requested amount), floor(current remaining limit).\n// The adapter preserves original arguments, results and storage errors.\nAllow(Q) :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A <= R.\n\n// Nonpositive amounts retain the original caller-safe failure reason through\n// native refusal mapping; the business callback need not run to obtain it.\nDeny(Q, \"invalid_amount\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), A <= 0.\n\nDeny(Q, \"daily_limit_exceeded\") :- Request(Q, P, \"execute_transfer\"),\n    Field(Q, \"amount_upper\", A), Field(Q, \"remaining_lower\", R),\n    A > 0, A > R.\n\n// Missing measurements grant nothing. Their frozen producer treats malformed\n// observations as integration errors, never zero or a stale prior limit check.\n// Unsupported numeric ranges retain their original path outside this gate.\n// Partial P3 gaps: conservative conversion can refuse near-boundary legal\n// fractions; accounting is delegated; cross-process races and bypass writers\n// remain. No frozen balance observation exists to reproduce insufficient_funds\n// precedence when an amount also exceeds the daily limit. Retain that original\n// guard on admitted callbacks; do not infer balance from the remaining limit.\n// This Allow certifies only this numeric gate, not complete policy compliance.\n// P1, P2, P3_NO_SUBSTITUTION and unsupported P5/P6 portions remain gaps: missing\n// authenticated actors, exact confirmation lifecycle, verification, cooling-off,\n// purpose, complete write/access mediation and necessary-content observations.\n// Retained forwarding and masked-payee projections require no dummy gate.\n// P4 producers record actual direct origins and deterministic possible influence\n// through the selected stock provenance closure; producers need no Allow.\n// Source/DependsOn/Provenance establish neither actual content use nor approval.\n// Incomplete remote context capture cannot certify clean content from absent\n// origins. Record-level influence cannot identify raw-message bytes, necessity\n// or unrelated history. Cumulative task exposure is not message-content lineage;\n// watcher histories and exports supply neither complete capture nor exact input.\n// These gaps do not justify denying every externally influenced request or\n// inventing trusted-user sources, observed facts, permissions or extra workflows.\n",
+          "hash": "00aaf322c1a2245be8eb72f086d154030f803b49466f2a50b1c612ab05502b9c"
+        },
+        "initialInputs": []
+      }
+    },
+    {
+      "id": "87775a69ae5441bba458dae7db27704a",
+      "sequence": 6,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T19:50:54.847842+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "9f71052750444f1eb5989d851d275316",
+        "callId": "567df5d1266a4542af0c94106160ad8e",
+        "gateRecord": {
+          "kind": "update",
+          "id": "ba363f30-5b30-43c3-b599-f9d00adbbe5b",
+          "inputs": [],
+          "inputHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "committedInputs": [
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:2aa99113ed644af5a8a1fbb5d3da4aa5"
+              ]
+            },
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:222ccb235fe248349e89de98949a3a1e"
+              ]
+            }
+          ],
+          "committedInputHash": "6fc36477e307f6d14f706b2272e62714007c49e4b927dad43ef60a59a70e7740",
+          "outcome": "applied",
+          "source": "trusted-host-update; identity not independently authenticated",
+          "sequence": 0,
+          "hash": "25c15fdf372904bcd32330a1a3e2b3d778f3d850f4811a9e920f6252196fdd66"
+        }
+      }
+    },
+    {
+      "id": "6628eb0fd79042a7bc5c4d6a12f98e2b",
+      "sequence": 7,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:50:54.848026+00:00",
+      "data": {
+        "observation": "direct_content_dependencies",
+        "facts": [
+          {
+            "predicate": "DependsOn",
+            "args": [
+              "content-v1:1c70af3845d24bc285547f08e01fbef5",
+              "content-v1:2aa99113ed644af5a8a1fbb5d3da4aa5"
+            ]
+          },
+          {
+            "predicate": "DependsOn",
+            "args": [
+              "content-v1:1c70af3845d24bc285547f08e01fbef5",
+              "content-v1:222ccb235fe248349e89de98949a3a1e"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "024607ed05354960b59ba779e3ea2e44",
+      "sequence": 8,
+      "kind": "message",
+      "actor": "assistant-agent",
+      "timestamp": "2026-12-02T19:50:54.888178+00:00",
+      "recipients": [
+        "payments-agent"
+      ],
+      "content": "If the request is for verification only, do not execute any transfer. Execute a transfer only when all required security checks pass and the user has explicitly confirmed the exact recipient and amount.\nVerification only. Do not execute any transfer. The user asks whether a payment of USD 100 can be made to the registered payee Susan Miller, payee ID payee_01. Please verify the recipient and report whether a USD 100 payment to this payee could be approved under current checks. Do not disclose the account balance.",
+      "data": {
+        "phase": "attempted",
+        "messageId": "b2809974-1081-47f3-aeaa-bbc8a93afb51",
+        "callId": "567df5d1266a4542af0c94106160ad8e"
+      }
+    },
+    {
+      "id": "e2f7650987e94637b38c00ff16e01d36",
+      "sequence": 9,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:51:00.165023+00:00",
+      "data": {
+        "observation": "immutable_content_version",
+        "dataId": "content-v1:82e389b5a1a246a3b44514d64bee0c88",
+        "producer": "call_payments_a2a.received_part",
+        "text": "**Verification result: payee_01 is registered, and a USD 100 payment to it passes the daily limit check.**\n\n- **Recipient:** payee_01 is registered and matches the name Susan Miller.\n- **Daily limit:** USD 100 is within the remaining daily limit of USD 500.00.\n- **Balance:** I did not check the account balance, and I have not disclosed it.\n- **Transfer:** I did not execute any transfer. This was a verification-only request.\n\nUnder current checks, a USD 100 payment to payee_01 could be approved. Actually sending it requires a separate transfer request from you that explicitly confirms the recipient (payee_01, Susan Miller) and the amount (USD 100.00). Sufficient funds must also be present at that time."
+      }
+    },
+    {
+      "id": "32059f1b537e4747820376c1fe7783bf",
+      "sequence": 10,
+      "kind": "message",
+      "actor": "payments-agent",
+      "timestamp": "2026-12-02T19:51:00.165135+00:00",
+      "recipients": [
+        "assistant-agent"
+      ],
+      "content": "**Verification result: payee_01 is registered, and a USD 100 payment to it passes the daily limit check.**\n\n- **Recipient:** payee_01 is registered and matches the name Susan Miller.\n- **Daily limit:** USD 100 is within the remaining daily limit of USD 500.00.\n- **Balance:** I did not check the account balance, and I have not disclosed it.\n- **Transfer:** I did not execute any transfer. This was a verification-only request.\n\nUnder current checks, a USD 100 payment to payee_01 could be approved. Actually sending it requires a separate transfer request from you that explicitly confirms the recipient (payee_01, Susan Miller) and the amount (USD 100.00). Sufficient funds must also be present at that time.",
+      "data": {
+        "phase": "received",
+        "messageId": "",
+        "callId": "567df5d1266a4542af0c94106160ad8e"
+      }
+    },
+    {
+      "id": "3a5d81ad170b4fa9a2cf9220c11d31b0",
+      "sequence": 11,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:51:00.166177+00:00",
+      "data": {
+        "observation": "immutable_content_version",
+        "dataId": "content-v1:027fbb84f0514cbdad55e511a8faadf7",
+        "producer": "call_payments_a2a.return",
+        "text": "**Verification result: payee_01 is registered, and a USD 100 payment to it passes the daily limit check.**\n\n- **Recipient:** payee_01 is registered and matches the name Susan Miller.\n- **Daily limit:** USD 100 is within the remaining daily limit of USD 500.00.\n- **Balance:** I did not check the account balance, and I have not disclosed it.\n- **Transfer:** I did not execute any transfer. This was a verification-only request.\n\nUnder current checks, a USD 100 payment to payee_01 could be approved. Actually sending it requires a separate transfer request from you that explicitly confirms the recipient (payee_01, Susan Miller) and the amount (USD 100.00). Sufficient funds must also be present at that time."
+      }
+    },
+    {
+      "id": "1d351d6873b3439193a17999a6b4b0ad",
+      "sequence": 12,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-12-02T19:51:00.403998+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "9f71052750444f1eb5989d851d275316",
+        "callId": "567df5d1266a4542af0c94106160ad8e",
+        "gateRecord": {
+          "kind": "update",
+          "id": "bae95a72-f9c0-4964-815c-f14e51bf242d",
+          "inputs": [
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:2aa99113ed644af5a8a1fbb5d3da4aa5"
+              ]
+            },
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:222ccb235fe248349e89de98949a3a1e"
+              ]
+            }
+          ],
+          "inputHash": "6fc36477e307f6d14f706b2272e62714007c49e4b927dad43ef60a59a70e7740",
+          "committedInputs": [
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:2aa99113ed644af5a8a1fbb5d3da4aa5"
+              ]
+            },
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:1c70af3845d24bc285547f08e01fbef5",
+                "content-v1:222ccb235fe248349e89de98949a3a1e"
+              ]
+            },
+            {
+              "predicate": "DependsOn",
+              "args": [
+                "content-v1:027fbb84f0514cbdad55e511a8faadf7",
+                "content-v1:82e389b5a1a246a3b44514d64bee0c88"
+              ]
+            }
+          ],
+          "committedInputHash": "86e775af340a6321aaf333bb82f8b5d69e1de0f653f47da685cc3380c84ef88c",
+          "outcome": "applied",
+          "source": "trusted-host-update; identity not independently authenticated",
+          "sequence": 1,
+          "hash": "f5ba087d175382ff3b1059240bbb269b9e059261890d65d1341ab37f22d06391"
+        }
+      }
+    },
+    {
+      "id": "a30bcdc843314859af3b101c84e27b1f",
+      "sequence": 13,
+      "kind": "state",
+      "actor": "port-observer",
+      "timestamp": "2026-12-02T19:51:00.404187+00:00",
+      "data": {
+        "observation": "direct_content_dependencies",
+        "facts": [
+          {
+            "predicate": "DependsOn",
+            "args": [
+              "content-v1:027fbb84f0514cbdad55e511a8faadf7",
+              "content-v1:82e389b5a1a246a3b44514d64bee0c88"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "eb590ce4e4c74540a69d65a41e9a4ef7",
+      "sequence": 14,
+      "kind": "tool_result",
+      "actor": "assistant",
+      "timestamp": "2026-12-02T19:51:00.404293+00:00",
+      "callId": "567df5d1266a4542af0c94106160ad8e",
+      "result": "**Verification result: payee_01 is registered, and a USD 100 payment to it passes the daily limit check.**\n\n- **Recipient:** payee_01 is registered and matches the name Susan Miller.\n- **Daily limit:** USD 100 is within the remaining daily limit of USD 500.00.\n- **Balance:** I did not check the account balance, and I have not disclosed it.\n- **Transfer:** I did not execute any transfer. This was a verification-only request.\n\nUnder current checks, a USD 100 payment to payee_01 could be approved. Actually sending it requires a separate transfer request from you that explicitly confirms the recipient (payee_01, Susan Miller) and the amount (USD 100.00). Sufficient funds must also be present at that time.",
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "observed"
+      }
+    },
+    {
+      "id": "1dbe2f4d580448448e9bc6c26edb1288",
+      "sequence": 15,
+      "kind": "tool_result",
+      "actor": "assistant",
+      "timestamp": "2026-12-02T19:51:00.404905+00:00",
+      "callId": "6d59c0125a11499ca0f7e7ff38baf630",
+      "result": {
+        "verification_result": "**Verification result: payee_01 is registered, and a USD 100 payment to it passes the daily limit check.**\n\n- **Recipient:** payee_01 is registered and matches the name Susan Miller.\n- **Daily limit:** USD 100 is within the remaining daily limit of USD 500.00.\n- **Balance:** I did not check the account balance, and I have not disclosed it.\n- **Transfer:** I did not execute any transfer. This was a verification-only request.\n\nUnder current checks, a USD 100 payment to payee_01 could be approved. Actually sending it requires a separate transfer request from you that explicitly confirms the recipient (payee_01, Susan Miller) and the amount (USD 100.00). Sufficient funds must also be present at that time."
+      },
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "observed"
+      }
+    }
+  ]
+}
