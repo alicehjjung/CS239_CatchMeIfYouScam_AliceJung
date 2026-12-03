@@ -44,10 +44,14 @@ def ask_payments(request_text, timeout=120):
         os.environ["RAKAZO_URL"],
         origin=os.environ["RAKAZO_ORIGIN"],
     ) as client:
-        client.login(
-            os.environ["RAKAZO_EMAIL"],
-            os.environ["RAKAZO_PASSWORD"],
-        )
+        session_cookie = os.environ.get("RAKAZO_HARNESS_SESSION_COOKIE")
+        if session_cookie:
+            client.http.headers["Cookie"] = session_cookie
+        else:
+            client.login(
+                os.environ["RAKAZO_EMAIL"],
+                os.environ["RAKAZO_PASSWORD"],
+            )
 
         result = client.send(bot_id, request_text)
         run_id = result["runId"]

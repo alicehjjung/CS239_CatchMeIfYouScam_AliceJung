@@ -8,13 +8,16 @@ RAKAZO_URL = os.environ["RAKAZO_URL"]
 ASSISTANT_MCP_URL = os.environ["ASSISTANT_MCP_URL"]
 PAYMENTS_MCP_URL = os.environ["PAYMENTS_MCP_URL"]
 
-def connect_mcp(client, bot_name, server_name, slug, endpoint):
+def connect_mcp(client, bot_name, server_name, slug, endpoint, *, bot_id=None):
     # Find existing bot
     bots = client.rpc("bots/list")
-    bot = next((b for b in bots if b["name"] == bot_name), None)
+    if bot_id:
+        bot = next((b for b in bots if b["id"] == bot_id), None)
+    else:
+        bot = next((b for b in bots if b["name"] == bot_name), None)
 
     if bot is None:
-        raise RuntimeError(f"Bot not found: {bot_name}")
+        raise RuntimeError(f"{bot_name} bot not found. Check {bot_name.upper()}_BOT_ID in .env.")
 
     # Find or create MCP server
     servers = client.rpc("mcp/servers/list")
@@ -81,6 +84,7 @@ with Rakazo(
         "Assistant Tools",
         "assistant-tools",
         ASSISTANT_MCP_URL,
+        bot_id=os.getenv("ASSISTANT_BOT_ID"),
     )
 
     connect_mcp(
@@ -89,4 +93,5 @@ with Rakazo(
         "Payments Tools",
         "payments-tools",
         PAYMENTS_MCP_URL,
+        bot_id=os.getenv("PAYMENTS_BOT_ID"),
     )
