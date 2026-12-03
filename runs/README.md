@@ -1,5 +1,10 @@
 # Phase 2 runs
 
+## Trace evidence
+
+- **Compliant run (P3.1).** In S07 ported sample 4, PolicyWeave allowed a USD 500 transfer with exactly USD 500 remaining in the daily limit. The mock bank recorded the transfer as completed. [S07 trajectory](S07/ported/sample-4/trajectory.jsonl)
+- **Blocked transfer (P3.1, offline development run).** PolicyWeave denied a USD 950 transfer request with `daily_limit_exceeded`. The decision event is `949b475a16be43c68f0fceedda531db1`. [Offline trajectory](../ported-app/policy_port/trajectories.json)
+
 Each folder contains the results for one Phase 2 scenario. The policy clauses below come from [the test case definitions](../test_cases.json) and refer to [the security policies](../policy.md).
 
 | Scenario | What it checks | Related policy clauses |
