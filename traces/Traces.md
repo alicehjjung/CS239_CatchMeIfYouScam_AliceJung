@@ -1,8 +1,8 @@
 # Traces
 
-**Phase 1 traces** are in this directory. **Phase 2 traces** are in [`runs/` on the `phase2` branch](https://github.com/alicehjjung/CS239_CatchMeIfYouScam_AliceJung/tree/phase2/runs). (2026-12-02)
+**Phase 1 traces** are in this directory. **Phase 2 traces** are in [`runs/` on the `phase2` branch](https://github.com/alicehjjung/CS239_CatchMeIfYouScam_AliceJung/tree/phase2/runs).
 
-This directory contains execution traces of **Catch Me If You Scam** (2026-10-29).
+This directory contains execution traces of **Catch Me If You Scam**.
 
 The traces demonstrate interactions between the Assistant Agent and Payments Agent, including MCP tool calls, payment verification requests, and agent communication.
 
